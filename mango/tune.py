@@ -11,9 +11,12 @@ import tempfile
 import threading
 import time
 
+from . import formats
 from .config import _load_json, dbg, HERE
+from .formats import load_libs
 from .speech import cpu_threads, find_cublas, gpu_info, SPEECH, SPEECH_GPU, SPEECH_SR, tune_key
 from .util import _unlink
+from .video import AudioConv
 
 
 def bench_model(m):
@@ -43,14 +46,29 @@ def bench_model(m):
     return round(30.0 / (2 * best + 0.35), 1)
 
 
+def hear_file(path):
+    """소리 파일을 지금 모델로 알아들은 결과 (exe 시험용)."""
+    import numpy as np
+    load_libs()
+    rs = AudioConv("s16", "mono", SPEECH_SR)
+    with formats.av.open(path) as c:
+        x = [np.frombuffer(bytes(r.planes[0])[:r.samples * 2], np.int16)
+             for f in c.decode(audio=0) for r in rs.resample(f)]
+    return SPEECH.transcribe(np.concatenate(x).astype(np.float32) / 32768.0, "", lambda: False)
+
+
 def bench_child(spec, out):
-    """새 프로세스에서 한 가지를 잰다. spec: "cuda:int8_float16" 또는 "cpu:8,4"."""
+    """새 프로세스에서 한 가지를 잰다. spec: "cuda:int8_float16" 또는 "cpu:8,4".
+    "hear:파일"은 재지 않고 알아들은 말을 적는다."""
     ctypes.windll.kernel32.SetErrorMode(0x8003)      # 죽어도 오류 창을 띄우지 않는다
     res = {}
     try:
-        from faster_whisper import WhisperModel
-        dev, arg = spec.split(":")
-        if dev == "cuda":
+        dev, arg = spec.split(":", 1)
+        if dev != "hear":
+            from faster_whisper import WhisperModel
+        if dev == "hear":
+            res["lang"], _sure, res["cues"] = hear_file(arg)
+        elif dev == "cuda":
             from ctranslate2 import get_supported_compute_types
             SPEECH._gpu_libs()
             if arg not in get_supported_compute_types("cuda"):
@@ -92,6 +110,8 @@ class Tuner(threading.Thread):
             self.error = str(exc) or type(exc).__name__
 
     def _tune(self):
+        if SPEECH.tiny:
+            return                 # 고를 설정이 없다
         gpu = gpu_info()
         res = {"key": tune_key(gpu, SPEECH.model), "bad": [], "low": False, "gpu": None,
                "gpu_x": 0, "cpu_x": 0, "threads": None, "gpu_why": "", "use": "cpu"}

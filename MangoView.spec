@@ -44,11 +44,12 @@ a = Analysis(
               'matplotlib', 'cv2', 'sympy', 'onnx', 'IPython', 'pytest', '_pytest', 'pyarrow',
               'fastapi', 'starlette', 'uvicorn', 'pydantic', 'pydantic_core', 'rich',
               'pygments', 'markdown_it', 'setuptools', 'wheel', 'mypy', 'trio', 'aiohttp',
-              'OpenSSL', 'jinja2', 'pyreadline3', 'chardet', 'tzdata'],
+              'OpenSSL', 'wasmtime', 'jinja2', 'pyreadline3', 'chardet', 'tzdata'],
     noarchive=False,
     optimize=0,
 )
 a.binaries = [b for b in a.binaries if 'cublas' not in b[0].lower()]
+# TinyASR의 wasmtime도 앱이 받는다 (mango/tinyasr.py).
 # ctranslate2는 앱이 받는다 (mango/speech.py의 ENGINE). 분석에는 넣어 두어 그것이 쓰는 모듈은 챙긴다
 
 

@@ -26,6 +26,7 @@ json.dump({'addr':'127.0.0.1:%d'%srv.server_port},open(CF+'trans.json','w'))
 if part=='B':
     os.environ['CUDA_VISIBLE_DEVICES']='-1'      # 음성 인식은 CPU로: 결과가 늘 같고 GPU를 다투지 않는다
     json.dump({'model':'small'},open(CF+'tune.json','w')); shutil.copytree(K+'/model',CF+'whisper/small')
+    for n in('speechlib','whisper'): shutil.copytree(K+'/tiny/MangoView/'+n,CF+n,dirs_exist_ok=True)
 # 실행된 함수 모으기
 seen=set(); M=sys.monitoring; M.use_tool_id(3,'cov')
 def started(c,off):

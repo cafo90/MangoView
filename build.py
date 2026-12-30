@@ -232,6 +232,24 @@ def bench(exe, name):
         raise Fail("음성 인식이 안 됩니다: %s" % r)
 
 
+def hear(exe, name):
+    """앱이 받은 TinyASR이 exe 안에서 한국어를 알아듣는지."""
+    out = os.path.join(WORK, name)
+    remove(out)
+    e = env(out)
+    app = os.path.join(out, "MangoView")
+    for n in ("speechlib", "whisper"):
+        shutil.copytree(DATA + "/tiny/MangoView/" + n, app + "/" + n)
+    with open(app + "/tune.json", "w") as f:
+        f.write('{"model": "tinyasr"}')
+    subprocess.run([exe, "--bench", "hear:" + DATA + "/data/ko.wav", out + "/hear.json"], env=e,
+                   timeout=90)
+    with open(out + "/hear.json", encoding="utf-8") as f:
+        r = json.load(f)
+    if r.get("lang") != "ko" or not r.get("cues"):
+        raise Fail("TinyASR이 안 됩니다: %s" % r)
+
+
 def window(exe, name, target, want, first):
     """보이지 않는 화면에서 연다. 첫 파일을 크게 보기로 열고, 스캔과 썸네일이 되는지 본다."""
     out = os.path.join(WORK, name)
@@ -256,6 +274,7 @@ def test(dist):
     import make_data
     os.makedirs(DATA, exist_ok=True)
     make_data.make(DATA)
+    make_data.tiny(DATA)
     # 음성 인식 부품은 exe에 없고 앱이 받는다: 앱의 코드로 받아 둔다 (이미 받았으면 그대로)
     code = ("import os, threading; from mango import speech as s; "
             "os.path.isdir(s.ENGINE_DIR) or s.fetch_engine(print, threading.Event())")
@@ -263,8 +282,9 @@ def test(dist):
                       env=dict(os.environ, LOCALAPPDATA=DATA + "/engine")).returncode:
         raise Fail("음성 인식 부품을 받지 못했습니다")
     exe = os.path.join(dist, "MangoView.exe")
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(5) as ex:
         js = [ex.submit(doctor, exe, "t_doctor"), ex.submit(bench, exe, "t_bench"),
+              ex.submit(hear, exe, "t_hear"),
               ex.submit(window, exe, "t_folder", DATA + "/data/lib", 36, 1),
               ex.submit(window, exe, "t_zip", DATA + "/data/눌린.zip", 9, 1)]
     for j in js:
@@ -354,8 +374,8 @@ def main():
             files, sums = release(dist, version, commit)
             for p in files:
                 say("만듦: %s (%.0fMB)" % (p, os.path.getsize(p) / 1e6))
-            print(sums + "직접 풀어서 확인한 뒤: git tag -a v%s -m v%s %s"
-                  % (version, version, commit[:12]))
+            print(sums + "직접 풀어서 확인한 뒤 tests/README.md의 \"배포\" 4번대로 올립니다 (버전 %s, 커밋 %s)"
+                  % (version, commit[:12]))
             return
         say("교체하는 중…")
         install(dist, ROOT, verify_installed)

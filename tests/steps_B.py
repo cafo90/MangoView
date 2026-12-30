@@ -28,3 +28,12 @@ def steps(a):
     note('표시',[str(a.marks.get(r)) if hasattr(a,'marks') and hasattr(a.marks,'get') else '' for r in a.records if r.ext=='.mp4'])
     a.retranslate_names(); yield 1500; a._batch_results() if a._batch_results.__code__.co_argcount==1 else None; yield 200
     a.show_doctor(); yield 4500; note('진단 창',a._doctor is not None); a._doctor.copy(); a._doctor.close(); yield 200
+    # TinyASR로 바꿔 다시 듣고, 되돌린다 (이 기능이 없던 커밋에서는 건너뛴다)
+    if hasattr(a,'_speech_model'):
+        a.open_preview(ix('말소리.mp4')); yield 1500; a._speech_choose(); yield 500
+        a._sp_model.set('tinyasr'); a._speech_model(); yield from wait(lambda:a._sp_task is None,20,'모델 바꾸기')
+        S=G('SPEECH'); note('TinyASR 모델',[S.model,S.ready(),json.load(open(CF+'tune.json')).get('model')])
+        a._speech_lang(''); d=a._player.speech_data; yield from wait(lambda:d.full(a._player.duration),40,'TinyASR'); yield 300
+        note('TinyASR 자막',[d.lang]+[str(c) for c in d.track.cues()]); a._sub_menu(a.root); a.close_preview(); yield 300
+        a.show_doctor(); yield 3000; note('TinyASR 진단',[r for r in a._doctor.rows if '음성' in r[1]]); a._doctor.close(); yield 200
+        a.open_preview(ix('말소리.mp4')); yield 1200; a._sp_model.set('small'); a._speech_model(); yield from wait(lambda:a._sp_task is None,20,'되돌리기'); note('되돌림',S.model); a.close_preview(); yield 200

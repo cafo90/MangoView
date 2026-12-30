@@ -20,6 +20,7 @@ from .ime import ime_text
 from .speech import ram_mb, SPEECH, SPEECH_LIGHT, SPEECH_MODEL
 from .store import _rmtree, cache_usage, DISK
 from .subjobs import dialog_lines, find_lines
+from .tinyasr import TINY
 from .theme import ACC, ACC_DARK, ACC_HOVER, DANGER_L, L_BG, L_BORDER, L_CARD, L_DIM, L_FG, L_HOVER
 from .translate import addr_text, LLM_DEFAULT, parse_addr, save_llm_addr
 from .tune import ModelTask, Tuner
@@ -31,7 +32,7 @@ class DoctorWindow:
     """PC 진단 창. 검사와 받기는 뒤에서 하고 여기서는 상태만 읽어 그린다."""
     MARK = {"ok": ("✔", "#3d8b54"), "warn": ("!", DANGER_L), "info": ("·", L_DIM)}
     ACTS = {"cublas": "받기", "model": "받기", "tune": "최적 설정 찾기",
-            "light": "가벼운 모델로", "full": "정확한 모델로", "server": "서버 주소…",
+            "light": "가벼운 모델로", "full": "정확한 모델로", "tiny": "TinyASR로", "server": "서버 주소…",
             "cache": "위치 바꾸기…"}
 
     def __init__(self, app):
@@ -125,7 +126,7 @@ class DoctorWindow:
             self.app.ask_llm_addr(self.win, self.check)
         elif a == "cache":
             self.app.show_cache()
-        elif self.task or self.app._cublas:
+        elif self.task or self.app._cublas or self.app._sp_task:
             self.app.root.bell()   # 하던 일이 먼저 (진행 상황은 아래에 나온다)
         elif a == "cublas":
             self.msg = ""
@@ -135,7 +136,8 @@ class DoctorWindow:
         elif a == "tune":
             self._start(Tuner())
         else:
-            self._start(ModelTask({"light": SPEECH_LIGHT, "full": SPEECH_MODEL}.get(a)))
+            self._start(ModelTask(
+                {"light": SPEECH_LIGHT, "full": SPEECH_MODEL, "tiny": TINY}.get(a)))
 
     def _start(self, task):
         self.msg, self.task = "", task
@@ -156,7 +158,7 @@ class DoctorWindow:
         if self._found is not None:
             self.rows, self._found, self.checking = self._found, None, False
             self._draw()
-            if self._auto and not self.task and not self.app._cublas:
+            if self._auto and not self.task and not self.app._cublas and not self.app._sp_task:
                 self._auto = False
                 if not SPEECH.busy() and any(
                         r[3] == "tune" and r[0] == "info" for r in self.rows):

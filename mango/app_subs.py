@@ -12,11 +12,14 @@ from . import mvremote, translate
 from .dialogs import CacheWindow, DialogWindow, DoctorWindow, LlmAddrDialog
 from .formats import is_video, SUB_EXTS
 from .speech import (
-    CublasFetch, find_cublas, gpu_info, SPEECH, speech_available, SPEECH_LANGS)
+    CublasFetch, find_cublas, gpu_info, SPEECH, speech_available, SPEECH_LANGS, SPEECH_MODEL,
+    SPEECH_NAMES)
 from .subjobs import SubBatch
 from .subs import guess_lang, LANG_NAMES, SUB_ENCODINGS, SUB_MAX_BYTES
 from .theme import ACC, ACC_HOVER, FONT, HDR, HDR_BTN, HDR_BTN_HL, HDR_DIM, HDR_FG
+from .tinyasr import TINY
 from .translate import addr_text, needs_trans, srt_text, TRANS_MODES
+from .tune import ModelTask
 from .util import fmt_bytes, fmt_dur, left_text, safe_name, trunc
 from .widgets import _font, fit_text
 
@@ -44,7 +47,7 @@ class SubsMixin:
         if pl.side_done and not pl.looked:
             pl.saved_speech()
         d = pl.speech_data
-        want = self._sub_on.get() and pl.has_audio and not (d and d.full(pl.duration)) and (
+        want = self._sp_task is None and self._sub_on.get() and pl.has_audio and not (d and d.full(pl.duration)) and (
             pv["sub_pick"] == "speech"
             or pv["sub_pick"] is None and self._sp_auto.get() and self._ss is None
             and pl.side_done and SPEECH.ready() and speech_available()
@@ -61,9 +64,11 @@ class SubsMixin:
             elif sp.note:
                 note = sp.note
             elif not pl.speech_data.heard(pl.position()):
-                note = "음성 인식 중…" + (" (CPU)" if SPEECH.device == "cpu" else "")
+                note = "음성 인식 중…" + (" (CPU)" if SPEECH.on_cpu else "")
             if self._cublas and not sp.error:
                 note = " · ".join(x for x in (note, "cuBLAS " + self._cublas.note) if x)
+        if self._sp_task:
+            note = self._sp_task.note
         note = note or self._trans_tick(pl)
         if note != pv["sp_note"]:
             pv["sp_note"] = note
@@ -132,7 +137,7 @@ class SubsMixin:
                 "인식은 이 PC 안에서만 하고 소리는 밖으로 보내지 않습니다.\n\n지금 받을까요?"
                 % (what, fmt_bytes(size))):
             return False
-        if (not self._cublas and not SPEECH.tune.get("no_cublas")
+        if (not SPEECH.tiny and not self._cublas and not SPEECH.tune.get("no_cublas")
                 and not find_cublas() and gpu_info()):
             if messagebox.askyesno(
                     "음성 인식 자막", "GPU로 빠르게 인식하려면 NVIDIA cuBLAS가 필요합니다.\n"
@@ -354,6 +359,41 @@ class SubsMixin:
             self._player.start_speech(self._sp_whole.get(), v)
             self._sub_draw(True)
 
+    def _speech_model(self):
+        """음성 인식에 쓸 모델을 메뉴에서 고른 것으로 바꾼다. 없으면 뒤에서 받는다."""
+        m, now = self._sp_model.get(), SPEECH.model
+        self._sp_model.set(now)        # 다 바꾼 뒤에 표시를 옮긴다
+        if m == now or not speech_available():
+            return
+        if self._sp_task or self._cublas or self._doctor and self._doctor.task or (
+                self._batch and self._batch.is_alive()):
+            self._pv_toast("하던 받기나 자막 만들기가 끝난 뒤에 바꿔 주세요", 3000)
+            return
+        what, size = SPEECH.need(m)
+        if size and not messagebox.askyesno(
+                "음성 인식 모델", "%s의 %s(약 %s)을 처음 한 번 받아야 합니다.\n"
+                "인식은 이 PC 안에서만 하고 소리는 밖으로 보내지 않습니다.\n\n지금 받을까요?"
+                % (SPEECH_NAMES[m], what, fmt_bytes(size))):
+            return
+        self._sp_task = ModelTask(m)   # 듣던 것은 _speech_tick이 멈췄다가 다시 시작한다
+        self._sp_task.start()
+        self.root.after(200, self._speech_model_tick)
+
+    def _speech_model_tick(self):
+        t = self._sp_task
+        if t.is_alive():
+            self.root.after(200, self._speech_model_tick)
+            return
+        self._sp_task = None
+        msg = t.error or "음성 인식 모델을 바꿨습니다: %s" % SPEECH_NAMES[SPEECH.model]
+        self.status(msg)
+        if self.preview is not None:
+            tr = self._sub_track()
+            self._pv_toast(msg + ("\n이미 알아들은 곳은 '이 동영상 다시 인식'을 누르면 새로 합니다"
+                                  if t.ok and tr is not None and tr.key == "speech" else ""), 4000)
+        if self._doctor is not None:
+            self._doctor.check()
+
     def _speech_save(self):
         """알아들은 자막을 원문 그대로 저장."""
         pl = self._player
@@ -385,6 +425,16 @@ class SubsMixin:
         pl = self._player
         m.add_checkbutton(label="자막 없는 동영상은 자동으로 음성 인식",
                           variable=self._sp_auto, command=self._speech_auto)
+        md = tk.Menu(m, tearoff=0, font=_font(9))
+        self._sp_model.set(SPEECH.model)
+        for v, name in SPEECH_NAMES.items():
+            size = SPEECH.need(v)[1]
+            md.add_radiobutton(label="%s%s%s" % (
+                name if v == TINY else "Whisper " + name,
+                " (GPU 권장)" if v == SPEECH_MODEL else " (CPU)" if v == TINY else "",
+                " · 처음에 %s 받음" % fmt_bytes(size) if size else ""),
+                value=v, variable=self._sp_model, command=self._speech_model)
+        m.add_cascade(label="음성 인식 모델", menu=md)
         if self._sub_track() is None or self._sub_track().key != "speech":
             return
         lg = tk.Menu(m, tearoff=0, font=_font(9))
@@ -393,6 +443,8 @@ class SubsMixin:
             lg.add_radiobutton(label=label, value=v, variable=self._sp_lang,
                                command=lambda v=v: self._speech_lang(v))
         m.add_cascade(label="말하는 언어 (다시 인식)", menu=lg)
+        m.add_command(label="이 동영상 다시 인식",
+                      command=lambda: self._speech_lang(pl.speech_data.want))
         m.add_checkbutton(label="끝까지 미리 인식", variable=self._sp_whole)
         m.add_command(label="SRT로 저장…", command=self._speech_save,
                       state="normal" if len(pl.speech_data.track) else "disabled")

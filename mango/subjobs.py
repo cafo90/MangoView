@@ -256,7 +256,7 @@ class SubBatch(threading.Thread):
             if sp.note:
                 self.note, self.frac = sp.note, None
             else:
-                self.note = "음성 인식" + (" (CPU)" if SPEECH.device == "cpu" else "")
+                self.note = "음성 인식" + (" (CPU)" if SPEECH.on_cpu else "")
                 self.frac = d.part(pl.duration)
                 self._at(self.frac * (0.7 if more and d.lang != "ko" else 1.0))
             self.stop.wait(0.2)

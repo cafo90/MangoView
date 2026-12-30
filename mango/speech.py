@@ -14,6 +14,9 @@ from . import config, formats
 from .config import _load_json, _save_json, APP_DIR, dbg, HERE
 from .formats import load_libs
 from .store import _dir_size
+from .tinyasr import (
+    fetch_models, LANG_FILES, RUNTIME_DIR, RUNTIME_SHA, RUNTIME_SIZE, RUNTIME_URL, runtime_ready,
+    TINY, TINY_MB, TinyModel, WASM)
 from .util import _unlink, fmt_bytes
 
 
@@ -21,7 +24,8 @@ from .util import _unlink, fmt_bytes
 
 SPEECH_MODEL = "large-v3-turbo"
 SPEECH_LIGHT = "small"          # CPU가 느린 PC에 권하는 모델 (정확도는 낮다)
-SPEECH_MB = {SPEECH_MODEL: 1547, SPEECH_LIGHT: 464}      # 모델 크기
+SPEECH_MB = {SPEECH_MODEL: 1547, SPEECH_LIGHT: 464, TINY: TINY_MB}      # 모델 크기
+SPEECH_NAMES = {SPEECH_MODEL: "정확한 모델", SPEECH_LIGHT: "가벼운 모델", TINY: "TinyASR"}
 # GPU 계산 방식(해 볼 순서)과 비어 있어야 할 메모리(MB). 구형 GPU는 float16을
 # 못 쓰거나 엉뚱한 값을 내서 다음 것으로 넘어간다
 SPEECH_GPU = {"int8_float16": 1400, "int8_float32": 1400}
@@ -44,8 +48,9 @@ def speech_available() -> bool:
     return bool(formats.av and find_spec("faster_whisper") and find_spec("numpy"))
 
 
-def split_words(words):
+def split_words(words, comma=99):
     """[(시작, 끝, 낱말)]을 읽기 좋은 자막으로 나눈다 -> [(시작, 끝, 글)].
+    comma칸이 넘으면 쉼표에서도 나눈다 (한 글자씩 온 말이 낱말 중간에서 잘리지 않게).
     모델은 여러 문장을 수십 초짜리 하나로 묶기도 해서 쉬는 곳과 문장 끝에서 직접 나눈다."""
     out, cur = [], []
 
@@ -61,7 +66,8 @@ def split_words(words):
             tx = "".join(x[2] for x in cur).strip()
             wide = sum(2 if c > "\u2e7f" else 1 for c in tx)    # 한글/한자/가나는 두 칸
             if (a - cur[-1][1] > 0.6 or b - cur[0][0] > 7.0 or wide >= 64
-                    or wide >= 12 and tx[-1] in ".?!。？！…"):
+                    or wide >= 12 and tx[-1] in ".?!。？！…"
+                    or wide >= comma and tx[-1] in "、，"):
                 flush()
         # 조용한 곳까지 늘어난 첫 낱말은 말소리 쪽으로 줄인다 (끝 낱말은 flush에서)
         cur.append((a if cur else max(a, b - 1.5), b, w))
@@ -180,24 +186,33 @@ def engine_ready() -> bool:
 
 
 def fetch_engine(note, stop):
+    _fetch_wheel(ENGINE_DIR, "ctranslate2", ENGINE_URL, ENGINE_SIZE, ENGINE_SHA, note, stop)
+
+
+def fetch_runtime(note, stop):
+    """TinyASR을 돌리는 wasmtime."""
+    _fetch_wheel(RUNTIME_DIR, "wasmtime", RUNTIME_URL, RUNTIME_SIZE, RUNTIME_SHA, note, stop)
+
+
+def _fetch_wheel(dst, pkg, url, size, sha, note, stop):
     """부품을 받아 확인한 뒤 한꺼번에 제 이름을 붙인다."""
     import importlib
     import zipfile
-    tmp = "%s.%d.part" % (ENGINE_DIR, os.getpid())
+    tmp = "%s.%d.part" % (dst, os.getpid())
     whl = tmp + ".whl"
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
     try:
         if shutil.disk_usage(os.path.dirname(tmp)).free < 200 << 20:
             raise OSError("음성 인식 부품을 받을 디스크 공간이 부족합니다")
-        fetch_file(ENGINE_URL, ENGINE_SIZE, ENGINE_SHA, whl,
+        fetch_file(url, size, sha, whl,
                    lambda t: note("음성 인식 부품 " + t), stop)
         note("음성 인식 부품 설치하는 중…")
         with zipfile.ZipFile(whl) as z:
             z.extractall(tmp)
         try:
-            os.rename(tmp, ENGINE_DIR)
+            os.rename(tmp, dst)
         except OSError:            # 다른 망고뷰가 먼저 받아 두었으면 그것을 쓴다
-            if not os.path.isfile(os.path.join(ENGINE_DIR, "ctranslate2", "__init__.py")):
+            if not os.path.isfile(os.path.join(dst, pkg, "__init__.py")):
                 raise
     finally:
         _unlink(whl)
@@ -310,7 +325,8 @@ class SpeechEngine:
         self.tune = _load_json(TUNE_FILE, {})     # PC 진단에서 잰 결과
         if not isinstance(self.tune, dict):
             self.tune = {}
-        self.model = SPEECH_LIGHT if self.tune.get("model") == SPEECH_LIGHT else SPEECH_MODEL
+        m = self.tune.get("model")
+        self.model = m if isinstance(m, str) and m in SPEECH_MB else SPEECH_MODEL
         self.device = None         # 올라가 있는 곳: "cuda" / "cpu"
         self.why = ""              # GPU를 쓰지 못한 까닭
         self.no_gpu = False        # GPU로 해 봤다가 안 된 뒤
@@ -324,18 +340,31 @@ class SpeechEngine:
     def path(self):
         return os.path.join(config.SPEECH_MODELS, self.model)
 
+    @property
+    def tiny(self):
+        """TinyASR인지 (늘 CPU로 하고 cuBLAS와 속도 재기가 필요 없다)."""
+        return self.model == TINY
+
+    @property
+    def on_cpu(self):
+        """GPU를 쓰는 모델인데 CPU로 하고 있는지."""
+        return self.device == "cpu" and not self.tiny
+
     def ready(self):
-        return self.has_model() and engine_ready()
+        return not self.need()[1]
 
-    def has_model(self):
-        return os.path.isfile(os.path.join(self.path, "model.bin"))
+    def has_model(self, model=None):
+        m = model or self.model
+        return os.path.isfile(os.path.join(config.SPEECH_MODELS, m,
+                                           WASM if m == TINY else "model.bin"))
 
-    def need(self):
+    def need(self, model=None):
         """처음 쓰기 전에 받아야 하는 것: (이름, 바이트)."""
-        n = 0 if self.has_model() else SPEECH_MB[self.model] << 20
-        if engine_ready():
+        m = model or self.model
+        n = 0 if self.has_model(m) else SPEECH_MB[m] << 20
+        if runtime_ready() if m == TINY else engine_ready():
             return "모델", n
-        return "부품과 모델" if n else "부품", n + ENGINE_SIZE
+        return "부품과 모델" if n else "부품", n + (RUNTIME_SIZE if m == TINY else ENGINE_SIZE)
 
     def busy(self):
         return self._users > 0
@@ -380,6 +409,13 @@ class SpeechEngine:
                     self.no_gpu = False    # 그새 GPU 메모리가 비었을 수 있다
 
     def _download(self, note):
+        if self.tiny:
+            stop = threading.Event()
+            if not runtime_ready():
+                fetch_runtime(note, stop)
+            if not self.has_model():
+                fetch_models(self.path, fetch_file, note, stop)
+            return
         if not engine_ready():
             fetch_engine(note, threading.Event())
         if not self.has_model():
@@ -451,6 +487,9 @@ class SpeechEngine:
         return None
 
     def _load(self):
+        if self.tiny:
+            self._model, self.device = TinyModel(self.path), "cpu"
+            return
         from faster_whisper import WhisperModel
         if not self.no_gpu:
             self._model = self._gpu_model()
@@ -476,6 +515,12 @@ class SpeechEngine:
         with self._lock:
             if self._model is None:
                 self._load()
+            if self.tiny:
+                try:
+                    return self._run_tiny(audio, lang, quit_)
+                except Exception:      # 멈춘 WASM은 다시 쓸 수 없다: 다음에 새로 올린다
+                    self._model = self.device = None
+                    raise
             try:
                 return self._run(audio, lang, quit_)
             except RuntimeError as exc:
@@ -485,6 +530,17 @@ class SpeechEngine:
                 self.no_gpu, self._model, self.why = True, None, str(exc)
                 self._load()
                 return self._run(audio, lang, quit_)
+
+    def _run_tiny(self, audio, lang, quit_):
+        sure = lang in LANG_FILES
+        if not sure:
+            lang, p = self._model.detect(audio)
+            if not lang:
+                return "", False, []
+            sure = p >= 0.7
+        words = self._model.words(audio, lang, quit_)
+        return None if words is None else (
+            lang, sure, split_words(words, 28 if lang in ("ja", "zh") else 99))
 
     def _run(self, audio, lang, quit_):
         def go(lg):

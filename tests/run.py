@@ -138,6 +138,8 @@ def main():
     sys.path.insert(0, T)
     import make_data
     make_data.make(K)
+    if "B" in parts:
+        make_data.tiny(K)
     source(K, "base", a.base)
     source(K, "now", None)
     for n in ("base", "now"):

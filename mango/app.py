@@ -101,6 +101,8 @@ class App(ToolbarMixin, OpenMixin, PreviewMixin, VideoMixin, SubsMixin, CuesMixi
         self._sp_auto = tk.BooleanVar(root, bool(sub.get("speech")))
         self._sp_whole = tk.BooleanVar(root, False)
         self._sp_lang = tk.StringVar(root)
+        self._sp_model = tk.StringVar(root)
+        self._sp_task = None       # 음성 모델을 바꾸는 ModelTask
         mode = sub.get("tr")
         self._tr_mode = tk.StringVar(root, mode if mode in dict(TRANS_MODES) else "ko")
         self._tr_whole = tk.BooleanVar(root, False)

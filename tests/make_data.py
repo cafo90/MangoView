@@ -4,6 +4,7 @@ import os
 import random
 import shutil
 import subprocess
+import sys
 import zipfile
 
 from PIL import Image, ImageDraw
@@ -53,6 +54,14 @@ def videos(D):
                  v + mute + ["-i", D + "/ja.srt", "-t", "16"] + enc + ["-c:s", "srt", R + "/b/내장.mkv"]):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y"] + args, check=True)
     shutil.copy(D + "/ja.srt", R + "/영상.srt")
+
+
+def tiny(K):
+    """TinyASR의 실행기와 모델(약 155MB)을 앱의 코드로 K/tiny에 받는다. 받아 둔 것은 그대로 쓴다."""
+    code = ("from mango.speech import SPEECH; from mango.tinyasr import TINY; "
+            "SPEECH.reset(TINY); SPEECH.fetch(lambda s: None)")
+    subprocess.run([sys.executable, "-c", code], check=True, env=dict(os.environ, LOCALAPPDATA=K + "/tiny"),
+                   cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def make(K):

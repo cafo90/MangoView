@@ -48,7 +48,10 @@ Copyright (C) 2026 sky
 - 자막 번역: amperite(기본 127.0.0.1:8080)가 켜져 있으면 외국어 자막을 한국어로.
   꺼져 있으면 원문을 보여 준다(켜지는 않음). 번역은 trans에 둔다.
   서버 주소는 PC 진단이나 "자막 ▾ > 한국어로 번역"에서 바꾸고 trans.json에 둔다
-- 음성 모델(정확한/가벼운)은 PC 진단의 "음성 모델" 줄에서 언제든 바꾼다
+- 음성 모델(Whisper 정확한/가벼운, TinyASR)은 자막 메뉴의 "음성 인식 모델"이나 PC 진단의
+  "음성 모델" 줄에서 언제든 바꾼다. TinyASR은 CPU만 쓰는 작은 모델로, 공식 WebAssembly 파일을
+  wasmtime으로 돌린다. 둘 다 처음 쓸 때 받는다(약 155MB). 이미 알아들은 결과는 그대로 두고,
+  "이 동영상 다시 인식"을 누르면 지금 모델로 새로 한다
 - 자막 한꺼번에 만들기(⋯ 메뉴, 우클릭): 고른 동영상을 차례로 인식/번역해 저장해 둔다
 - 목록에서 동영상 가운데의 재생 버튼을 누르면 바로 재생, 버튼 밖을 누르면 선택
 - 자막이 있는 동영상은 목록의 썸네일 왼쪽 아래에 표시: "자막"(자막 파일이나 영상에 든 글자 자막),
@@ -98,7 +101,7 @@ Copyright (C) 2026 sky
 - 바탕: config(설정, 캐시 위치), formats(파일 형식), sources(경로), mvremote(원격 연결), records(항목), theme, util, winapi
 - 읽기: zipio, images(사진), subs(자막 파일), store(캐시), video, thumbs, scan, index(목록, 폴더 감시),
   similar(중복), fileops(복사, 휴지통)
-- 자막 만들기: speech(음성 모델), tune, speechjob, translate, names(이름 번역), subjobs, diag(진단), player
+- 자막 만들기: speech(음성 모델), tinyasr, tune, speechjob, translate, names(이름 번역), subjobs, diag(진단), player
 - 화면: widgets, thumbserv, grid(목록), filters, ime, dragdrop, window, dialogs, remotedlg, info
 - 앱: app(App 본체)과 기능별로 나눈 app_*.py. App은 이것들을 모두 물려받은 클래스 하나라서
   어느 파일에서든 self로 서로 부른다

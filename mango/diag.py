@@ -10,8 +10,9 @@ from . import config, formats, translate
 from .config import HERE
 from .formats import load_libs
 from .speech import (
-    CUBLAS_DIR, find_cublas, gpu_info, ram_mb, SPEECH, speech_available, SPEECH_LIGHT, SPEECH_MB,
-    SPEECH_MODEL, SPEECH_OK_X, tune_key)
+    CUBLAS_DIR, find_cublas, gpu_info, ram_mb, SPEECH, speech_available, SPEECH_LIGHT, SPEECH_MODEL,
+    SPEECH_NAMES, SPEECH_OK_X, tune_key)
+from .tinyasr import TINY
 from .translate import addr_text
 from .util import fmt_bytes
 
@@ -65,25 +66,28 @@ def diagnose(cache_mb=0):
         add("info", "cuBLAS", "NVIDIA 그래픽카드가 없어 필요 없습니다")
 
     light = SPEECH.model == SPEECH_LIGHT
-    kind = "가벼운 모델" if light else "정확한 모델"
+    names = {m: n if m == TINY else "%s(%s)" % (n, m) for m, n in SPEECH_NAMES.items()}
+    acts = {SPEECH_MODEL: "full", SPEECH_LIGHT: "light", TINY: "tiny"}
+    others = [m for m in SPEECH_NAMES if m != SPEECH.model]
     if not speech_available():
         add("warn", "음성 인식", "faster-whisper가 없어 쓸 수 없습니다")
     elif not SPEECH.ready():
         what, size = SPEECH.need()
         add("info", "음성 모델", "%s의 %s을 아직 받지 않았습니다 · 약 %s" % (
-            "%s(%s)" % (kind, SPEECH.model), what, fmt_bytes(size)),
-            "model " + ("full" if light else "light"))
+            names[SPEECH.model], what, fmt_bytes(size)),
+            " ".join(["model"] + [acts[m] for m in others]))
     else:
-        other = SPEECH_MODEL if light else SPEECH_LIGHT
-        slow = (t.get("key") == tune_key(gpu, SPEECH.model) and not light
+        slow = (t.get("key") == tune_key(gpu, SPEECH.model) and not light and not SPEECH.tiny
                 and not t["low"] and (t["gpu_x"] if t["use"] == "cuda" and t["gpu_x"]
                                       else t["cpu_x"]) < SPEECH_OK_X)
-        add("ok", "음성 모델", "%s (%s)\n%s(%s)로 바꿀 수 있습니다%s" % (
-            kind, SPEECH.model, "정확한 모델" if light else "가벼운 모델", other,
-            "" if os.path.isfile(os.path.join(config.SPEECH_MODELS, other, "model.bin")) else
-            " · 처음이면 약 %s를 받습니다" % fmt_bytes(SPEECH_MB[other] << 20)),
-            "full" if light else "!light" if slow else "light")
-        if t.get("key") != tune_key(gpu, SPEECH.model):
+        size = {m: SPEECH.need(m)[1] for m in others}
+        add("ok", "음성 모델", "%s\n바꿀 수 있는 것: %s" % (names[SPEECH.model], ", ".join(
+            names[m] + (" · 처음에 약 %s 받음" % fmt_bytes(size[m]) if size[m] else "")
+            for m in others)),
+            " ".join(("!" if slow and m == SPEECH_LIGHT else "") + acts[m] for m in others))
+        if SPEECH.tiny:
+            add("ok", "음성 인식 속도", "CPU만 씁니다. 찾을 설정이 없습니다")
+        elif t.get("key") != tune_key(gpu, SPEECH.model):
             add("info", "음성 인식 속도", "아직 이 PC에 맞는 설정을 찾지 않았습니다", "tune")
         else:
             on = t["use"] == "cuda" and t["gpu_x"]

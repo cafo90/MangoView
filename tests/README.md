@@ -9,7 +9,7 @@
     python tests/check.py                # 돌리지 않고 이름만 검사 (몇 초)
     python tests/check_build.py          # build.py의 교체와 배포 전 확인 (몇 초)
 
-처음 한 번은 시험 자료를 만들고 음성 모델(tiny, 약 75MB)을 받는다. `ffmpeg`와 `_libs`,
+처음 한 번은 시험 자료를 만들고 음성 모델(tiny 약 75MB, TinyASR 약 155MB)을 받는다. `ffmpeg`와 `_libs`,
 Windows의 한국어 음성이 필요하다. 작업 폴더는 `%TEMP%\mangoview_tests`이고 지워도 된다.
 
 | 부분 | 내용 |
@@ -45,8 +45,21 @@ exe 시험은 빠진 파일이 없는지 보는 짧은 것이다. 기능 비교�
    (`parts-src.zip`), SHA-256을 만든다. 이 폴더의 exe는 바꾸지 않는다. 커밋하지 않은 변경, 이미
    있는 태그, 빠진 변경 기록이나 라이선스 원문, 배포할 수 없는 부품이 있으면 멈춘다.
 3. zip을 직접 풀어 확인한다. Python과 CUDA가 없는 PC면 더 좋다.
-4. 출력에 나온 `git tag` 명령으로 태그를 달고, GitHub에 그 버전의 소스와 `dist`의 세 파일을
-   올린다. GPL이 요구하므로 소스와 부품 소스는 배포 zip을 내려 두지 않는 한 함께 둔다.
+4. 공개용 커밋을 만들어 태그를 달고 올린다. GitHub의 `main`은 로컬의 `public` 브랜치이고, 배포한
+   버전마다 커밋이 하나씩이다. 로컬 `main`의 이력에는 개인 이메일이 있으므로 `main`과 그 커밋에
+   단 태그는 올리지 않는다. Git Bash에서(커밋은 3번까지 확인한 배포 커밋):
+
+       export GIT_AUTHOR_NAME=sky GIT_COMMITTER_NAME=sky
+       export GIT_AUTHOR_EMAIL=196007553+cafo90@users.noreply.github.com
+       export GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
+       new=$(git commit-tree '커밋^{tree}' -p public -m "망고뷰 1.0.1")
+       git branch -f public $new
+       git tag -a v1.0.1 -m v1.0.1 $new
+       git push origin public:main
+       git push origin v1.0.1
+
+5. GitHub Releases에 초안을 만들어 `dist`의 세 파일을 올리고, 해시를 확인한 뒤 공개한다.
+   GPL이 요구하므로 소스와 부품 소스는 배포 zip을 내려 두지 않는 한 함께 둔다.
 
 패키지 버전을 바꾸면 `requirements*.txt`와 `parts.json`(DLL로 들어가는 부품의 버전, 라이선스,
 소스 주소, SHA-256)도 고친다. 어긋나면 `--release`가 멈춘다. `parts.json`의 `conflict`는 그 부품을
