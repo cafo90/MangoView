@@ -1290,6 +1290,15 @@ class OpenMixin:
             pass
         lb.focus_set()
 
+    def rescan_ask(self):
+        """⋯ 메뉴: 캐시를 지우므로 먼저 묻는다."""
+        if self.zip_path and messagebox.askyesno(
+                "처음부터 다시 스캔",
+                "지금 연 zip/폴더의 썸네일과 메타데이터 캐시를 지우고 처음부터 다시 읽습니다.\n"
+                "파일이 많으면 오래 걸립니다. 바뀐 파일만 다시 읽으려면 '새로고침'을 쓰세요.\n\n"
+                "계속할까요?", parent=self.root):
+            self.rescan()
+
     def rescan(self):
         if self.store:
             self.store.wipe()

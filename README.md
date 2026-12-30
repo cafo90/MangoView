@@ -22,4 +22,5 @@ Copyright (C) 2026 sky
 
 GNU General Public License 버전 3으로 배포합니다. 원문은 [LICENSE](LICENSE)에 있습니다. 어떤 보증도
 없습니다. exe에 들어가는 부품들은 [parts.json](parts.json)과 [requirements.txt](requirements.txt)에
-있고, 부품들의 소스는 Releases의 `parts-src.zip`으로 함께 올립니다.
+있고, 부품들의 소스는 Releases의 `parts-src.zip`에 있습니다. 부품이 바뀐 버전에만 새로 올리므로,
+버전마다 맞는 묶음의 주소는 릴리스 설명과 배포 zip의 `licenses/목록.txt`에 적습니다.

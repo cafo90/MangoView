@@ -41,8 +41,9 @@ exe 시험은 빠진 파일이 없는지 보는 짧은 것이다. 기능 비교�
 (`.dirty`: 커밋하지 않은 변경이 있던 빌드).
 
 1. `__version__`을 올리고 `CHANGELOG.md`에 `## 1.0.1` 항목을 적어 커밋한다.
-2. `python build.py --release`: 빌드해 시험하고 `dist`에 배포 zip, 부품들의 소스 묶음
-   (`parts-src.zip`), SHA-256을 만든다. 이 폴더의 exe는 바꾸지 않는다. 커밋하지 않은 변경, 이미
+2. `python build.py --release`: 빌드해 시험하고 `dist`에 배포 zip과 SHA-256을 만든다. 부품들의
+   소스 묶음(`parts-src.zip`, 약 430MB)은 `parts.json`의 소스가 예전 배포판과 똑같고 그 묶음이
+   GitHub에서 받아지면 만들지 않고 그 주소를 쓴다. 이 폴더의 exe는 바꾸지 않는다. 커밋하지 않은 변경, 이미
    있는 태그, 빠진 변경 기록이나 라이선스 원문, 배포할 수 없는 부품이 있으면 멈춘다.
 3. zip을 직접 풀어 확인한다. Python과 CUDA가 없는 PC면 더 좋다.
 4. 공개용 커밋을 만들어 태그를 달고 올린다. GitHub의 `main`은 로컬의 `public` 브랜치이고, 배포한
@@ -58,8 +59,10 @@ exe 시험은 빠진 파일이 없는지 보는 짧은 것이다. 기능 비교�
        git push origin public:main
        git push origin v1.0.1
 
-5. GitHub Releases에 초안을 만들어 `dist`의 세 파일을 올리고, 해시를 확인한 뒤 공개한다.
-   GPL이 요구하므로 소스와 부품 소스는 배포 zip을 내려 두지 않는 한 함께 둔다.
+5. GitHub Releases에 초안을 만들어 `dist`에 만들어진 이 버전의 파일을 모두 올리고, 해시를
+   확인한 뒤 공개한다. 릴리스 설명의 "라이선스"에 `--release`가 끝에 보여 준 부품 소스 주소를 적는다.
+   GPL이 요구하므로 소스와 부품 소스는 그것을 쓰는 배포 zip을 하나라도 두는 동안 지우지 않는다.
+   **예전 버전의 `parts-src.zip`을 뒤의 버전이 쓰고 있을 수 있다.**
 
 패키지 버전을 바꾸면 `requirements*.txt`와 `parts.json`(DLL로 들어가는 부품의 버전, 라이선스,
 소스 주소, SHA-256)도 고친다. 어긋나면 `--release`가 멈춘다. `parts.json`의 `conflict`는 그 부품을

@@ -103,8 +103,8 @@ def match_dlls(internal, parts):
         raise Missing("parts.json에 없는 DLL: " + ", ".join(sorted(left)))
 
 
-def collect(build_dir, internal, dest):
-    """dest에 부품별 라이선스 원문과 목록.txt를 만든다."""
+def collect(build_dir, internal, dest, sources_url):
+    """dest에 부품별 라이선스 원문과 목록.txt를 만든다. sources_url: 부품 소스 묶음의 주소."""
     parts, used = load(), packages(build_dir)
     check_versions(used)
     match_dlls(internal, parts)
@@ -142,7 +142,8 @@ def collect(build_dir, internal, dest):
                          x["url"]))
     with open(os.path.join(dest, "목록.txt"), "w", encoding="utf-8") as f:
         f.write("망고뷰에 들어 있는 부품들\n이름 / 버전 / 라이선스 / 소스 주소. "
-                "원문은 이 폴더의 부품별 폴더에 있습니다.\n\n")
+                "원문은 이 폴더의 부품별 폴더에 있습니다.\n\n"
+                "GPL 등 부품들의 소스 묶음:\n%s\n\n" % sources_url)
         f.writelines("%s %s\n    %s\n    %s\n" % r for r in rows)
     return len(rows)
 

@@ -131,7 +131,7 @@ class ToolbarMixin:
         top = self.chrome_top = tk.Frame(self.root, bg=HDR)
         top.pack(fill="x", side="top")
 
-        # ---- 1줄: 다크 헤더 (로고, zip 전환, 개수 | 메뉴, zip 열기)
+        # ---- 1줄: 다크 헤더 (로고, zip 전환, 검색, 개수 | 열기, ⋯)
         hdr = tk.Frame(top, bg=HDR)
         hdr.pack(fill="x")
         logo = tk.Canvas(hdr, width=22, height=22, bg=HDR, highlightthickness=0)
@@ -152,20 +152,16 @@ class ToolbarMixin:
             for p in self.favorites:
                 m.add_command(label="★  %s" % _menu_label(p),
                               command=lambda p=p: self.open_zip(p))
-            if self.favorites:
+            rest = [p for p in self.recent if p not in self.favorites]
+            if self.favorites and rest:
                 m.add_separator()
-            for p in self.recent:
-                if p in self.favorites:
-                    continue
+            for p in rest:
                 m.add_command(label="     %s" % _menu_label(p),
                               command=lambda p=p: self.open_zip(p))
-            m.add_separator()
+            if self.favorites or rest:
+                m.add_separator()
             m.add_command(label="목록 관리…",
                           command=lambda: self.show_recent_picker())
-            m.add_command(label="다른 zip 열기…  (Ctrl+O)", command=self.pick_zip)
-            m.add_command(label="폴더 열기…  (Ctrl+Shift+O)",
-                          command=self.pick_folder)
-            m.add_command(label="원격 연결…", command=self.show_remote)
 
         def _show_recent_menu():
             _fill_recent_menu()
@@ -173,55 +169,41 @@ class ToolbarMixin:
             self.recent_menu.post(w.winfo_rootx(),
                                   w.winfo_rooty() + w.winfo_height() + 2)
 
-        FlatButton(hdr, "zip 열기", self.pick_zip, bg=ACC, fg="#ffffff",
-                   hover=ACC_HOVER, font=_font(9, "bold"), padx=16, pady=5
-                   ).pack(side="right", padx=(6, 16))
-        FlatButton(hdr, "폴더 열기", self.pick_folder, bg=HDR, fg=HDR_FG,
-                   hover=HDR_BTN_HL, font=_font(9, "bold"), padx=12, pady=5
-                   ).pack(side="right", padx=(6, 0))
-        self.more_menu = tk.Menu(self.root, tearoff=0, font=_font(9))
-        self.more_menu.add_command(label="원격 연결… (WebDAV · FTP · SFTP)",
-                                   command=self.show_remote)
-        self.more_menu.add_command(label="새로고침  (Ctrl+R)", command=self.refresh)
-        self.more_menu.add_separator()
-        ssm = tk.Menu(self.more_menu, tearoff=0, font=_font(9))
+        self.more_menu = mm = tk.Menu(self.root, tearoff=0, font=_font(9))
+        mm.add_command(label="새로고침  (Ctrl+R)", command=self.refresh)
+        ssm = tk.Menu(mm, tearoff=0, font=_font(9))
         self._ss_menu_items(ssm)
-        self.more_menu.add_cascade(label="슬라이드쇼", menu=ssm)
-        self.more_menu.add_command(label="똑같은 파일 찾기",
-                                   command=lambda: self.find_dups(False))
-        self.more_menu.add_command(label="비슷한 사진 찾기 (크기·화질이 다른 사본 포함)",
-                                   command=lambda: self.find_dups(True))
-        self.more_menu.add_command(label="대사 검색…  (Ctrl+Shift+F)",
-                                   command=self.show_dialog)
-        self.more_menu.add_command(label="자막 한꺼번에 만들기… (선택한 동영상, 없으면 목록 전체)",
-                                   command=self.make_subs)
-        self.more_menu.add_separator()
-        self.more_menu.add_command(label="다시 스캔 (캐시 지우고 메타데이터 재수집)",
-                                   command=self.rescan)
-        self.more_menu.add_command(label="이름·제목 번역 다시 하기 (지금 목록, 스캔은 그대로)",
-                                   command=self.retranslate_names)
-        self.more_menu.add_command(label="디스크에 풀기 (이후 더 빠르게 읽기)",
-                                   command=self.extract_all)
-        self.more_menu.add_separator()
-        self.more_menu.add_command(label="캐시 설정… (크기 · 위치)",
-                                   command=self.show_cache)
-        self.more_menu.add_command(label="캐시 비우기 (썸네일 · 다른 zip 캐시 삭제)",
-                                   command=self.clear_cache)
-        self.more_menu.add_command(label="PC 진단 · 최적 설정…", command=self.show_doctor)
-        self.more_menu.add_separator()
+        mm.add_cascade(label="슬라이드쇼", menu=ssm)
+        mm.add_separator()
+        mm.add_command(label="대사 검색…  (Ctrl+Shift+F)", command=self.show_dialog)
+        mm.add_command(label="똑같은 파일 찾기", command=lambda: self.find_dups(False))
+        mm.add_command(label="비슷한 사진 찾기", command=lambda: self.find_dups(True))
+        mm.add_command(label="자막 한꺼번에 만들기… (선택한 동영상, 없으면 목록 전체)",
+                       command=self.make_subs)
+        mm.add_separator()
         st0 = _load_json(STATE_FILE, {})
         self._ko_names = tk.BooleanVar(value=bool(
             isinstance(st0, dict) and st0.get("ko_names")))
-        self.more_menu.add_checkbutton(
-            label="목록에 한국어 이름으로 보이기 (제목·파일 이름 번역)",
-            variable=self._ko_names,
-            command=lambda: (self.grid.render(), self._save_state()))
-        self.more_menu.add_checkbutton(label=self.GPU_LABEL, variable=self._gpu_var,
-                                       command=self._gpu_apply)
+        mm.add_checkbutton(label="한국어 이름으로 보기", variable=self._ko_names,
+                           command=lambda: (self.grid.render(), self._save_state()))
         self._top_var = tk.BooleanVar(value=False)
-        self.more_menu.add_checkbutton(label="항상 위  (T)", variable=self._top_var,
-                                       command=lambda: self.toggle_topmost(
-                                           self._top_var.get()))
+        mm.add_checkbutton(label="항상 위  (T)", variable=self._top_var,
+                           command=lambda: self.toggle_topmost(self._top_var.get()))
+        mm.add_separator()
+        src = tk.Menu(mm, tearoff=0, font=_font(9))
+        src.add_command(label="디스크에 풀기 (이후 더 빠르게 읽기)", command=self.extract_all)
+        src.add_command(label="이름·제목 번역 다시 하기", command=self.retranslate_names)
+        src.add_command(label="처음부터 다시 스캔…", command=self.rescan_ask)
+        mm.add_cascade(label="이 zip·폴더 관리", menu=src)
+        opt = tk.Menu(mm, tearoff=0, font=_font(9))
+        opt.add_checkbutton(label=self.GPU_LABEL, variable=self._gpu_var,
+                            command=self._gpu_apply)
+        opt.add_command(label="장면 저장 폴더…", command=self._shot_folder)
+        opt.add_separator()
+        opt.add_command(label="캐시 설정… (크기 · 위치)", command=self.show_cache)
+        opt.add_command(label="캐시 비우기…", command=self.clear_cache)
+        mm.add_cascade(label="설정", menu=opt)
+        mm.add_command(label="PC 진단 · 최적 설정…", command=self.show_doctor)
 
         def _show_more():
             w = self.more_btn
@@ -231,7 +213,10 @@ class ToolbarMixin:
         self.more_btn = FlatButton(hdr, "⋯", _show_more, bg=HDR, fg=HDR_DIM,
                                    hover=HDR_BTN_HL, hover_fg=HDR_FG,
                                    font=_font(12, "bold"), padx=10, pady=0)
-        self.more_btn.pack(side="right")
+        self.more_btn.pack(side="right", padx=(0, 10))
+        self.open_btn = FlatButton(hdr, "열기  ▾", self._open_menu, bg=ACC, fg="#ffffff",
+                                   hover=ACC_HOVER, font=_font(9, "bold"), padx=16, pady=5)
+        self.open_btn.pack(side="right", padx=(6, 6))
 
         self.recent_btn = FlatButton(
             hdr, APP_NAME + "  ▾", _show_recent_menu, bg=HDR, fg=HDR_FG,
@@ -411,6 +396,16 @@ class ToolbarMixin:
             self.root.bind(seq, lambda e: self.refresh())
         for seq in ("<Control-Shift-O>", "<Control-Shift-o>"):
             self.root.bind(seq, lambda e: self.pick_folder())
+
+    def _open_menu(self):
+        w, m = self.open_btn, tk.Menu(self.root, tearoff=0, font=_font(9))
+        self._open_menu_items(m)
+        m.tk_popup(w.winfo_rootx(), w.winfo_rooty() + w.winfo_height() + 2)
+
+    def _open_menu_items(self, m):
+        m.add_command(label="zip 열기…  (Ctrl+O)", command=self.pick_zip)
+        m.add_command(label="폴더 열기…  (Ctrl+Shift+O)", command=self.pick_folder)
+        m.add_command(label="원격 연결… (WebDAV · FTP · SFTP)", command=self.show_remote)
 
     def _deep_toggle(self):
         """'하위 폴더 포함'을 바꿈: 지금 연 폴더를 그대로 다시 연다."""

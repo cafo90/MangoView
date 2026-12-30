@@ -810,6 +810,7 @@ class GridView:
             return
         idx = self._cell_at(self.canvas.canvasx(e.x), self.canvas.canvasy(e.y))
         if idx is None:
+            self.app.show_blank_menu(e)
             return
         self.zsel = -1
         self.sel = idx

@@ -453,7 +453,7 @@ class SubsMixin:
         return self._sub_off.get((self.zip_path, self.preview["rec"].name), 0.0)
 
     def _sub_info(self):
-        """위 바에 보여 줄 지금 자막의 설명."""
+        """재생 줄에 보여 줄 지금 자막의 설명."""
         pv, pl = self.preview, self._player
         tr = self._sub_track()
         if tr is None:
@@ -519,7 +519,7 @@ class SubsMixin:
             " 중" if tw.since else "", min(99, f * 100), done, total)
 
     def _sub_row(self, force=False):
-        """위의 자막 줄을 지금 상태로 (재생 중 계속 불리므로 달라진 것만)."""
+        """재생 줄의 자막 부분을 지금 상태로 (재생 중 계속 불리므로 달라진 것만)."""
         pv, now = self.preview, time.monotonic()
         if not force and now - pv["sr_t"] < 0.2:
             return
@@ -528,7 +528,11 @@ class SubsMixin:
         # 자막이 없는 동영상이면 한 번 눌러 음성 인식을 시작하는 버튼이 된다
         hear = bool(not has and pl is not None and pv["vdisp"] is not None
                     and pl.side_done and pl.has_audio)
-        room = min(520, int((self.root.winfo_width() - 860) * 0.62))    # 좁으면 재생 줄에
+        # 버튼들을 뺀 자리를 재생 막대와 나눈다. 버튼 폭은 화면 배율에 따라 다르므로 잰다
+        free = self.root.winfo_width() - 70 - sum(pv[k].winfo_reqwidth() for k in (
+            "vplay", "vtime", "vsub", "son", "clist", "vshot", "vnote", "vmute", "vvol"))
+        room = min(420, int(free * 0.45)) // 20 * 20
+        room = room if room >= 120 else -1 if free < 100 else 0      # -1: 장면 저장도 뺀다
         st = (self._sub_info(), has, on, hear, bool(pv["sp_note"]), room,
               pv["vdisp"] is not None, self._cue_on.get())
         if st == pv.get("sub_st"):
@@ -550,16 +554,13 @@ class SubsMixin:
             pv["clist"].pack(side="left", padx=(0, 4), after=son)
         else:
             pv["clist"].pack_forget()
-        note = pv["vnote"]
-        if room < 200:
+        if room < 0:                   # 오른쪽 메뉴와 Ctrl+S로 할 수 있다
+            pv["vshot"].pack_forget()
+        elif not pv["vshot"].winfo_manager():
+            pv["vshot"].pack(side="right", padx=(4, 0), before=pv["sbar"])
+        if room <= 0:                  # 좁은 창: 자막 메뉴의 첫 줄에서 볼 수 있다
             box.pack_forget()
-            if pv["vdisp"] is not None and not pl.audio_error:
-                pv["vn"] = fit_text(_font(8), st[0], 330)
-                note.configure(text=pv["vn"])
             return
-        if pv.get("vn") and note.cget("text") == pv["vn"]:
-            note.configure(text="")
-        pv["vn"] = ""
         text = fit_text(f, st[0], room - 8)
         pv["sinfo"].configure(text=text, fg=ACC if pv["sp_note"] else
                               HDR_FG if has and on else HDR_DIM)
@@ -708,12 +709,13 @@ class SubsMixin:
             return
         m = tk.Menu(self.root, tearoff=0, font=_font(9))
         self._sub_menu_items(m)
-        m.tk_popup(w.winfo_rootx(), w.winfo_rooty() + w.winfo_height() + 2)
+        m.update_idletasks()           # 버튼이 아래쪽에 있으므로 위로 펼친다
+        m.tk_popup(w.winfo_rootx(), max(0, w.winfo_rooty() - m.winfo_reqheight() - 2))
 
     def _sub_menu_items(self, m):
         pl, tr = self._player, self._sub_track()
         self._sub_key.set(tr.key if tr else "")
-        if tr is not None:             # 위 바에서 잘렸을 수 있으므로 다 보여 준다
+        if tr is not None:             # 재생 줄에서 잘렸을 수 있으므로 다 보여 준다
             m.add_command(label=self._sub_info(), state="disabled")
             m.add_separator()
         for t in sorted(pl.subs, key=lambda t: t.rank):
@@ -729,26 +731,28 @@ class SubsMixin:
                 label=tr.label if tr and tr.key == "speech" else "음성 인식",
                 value="speech", variable=self._sub_key, command=self._speech_choose)
         m.add_command(label="자막 파일 열기…", command=self._sub_open)
-        m.add_command(label="대사 검색…  (Ctrl+Shift+F)", command=self.show_dialog)
-        if pl.has_audio:
-            m.add_separator()
-            self._speech_menu(m)
         m.add_separator()
-        if tr is not None:
-            self._trans_menu(m, tr)
         on = "normal" if tr else "disabled"
         m.add_checkbutton(label="자막 보이기  (S)", variable=self._sub_on,
                           command=self._sub_changed, state=on)
         m.add_checkbutton(label="대사 목록  (D)", variable=self._cue_on,
                           command=self._cue_apply, state=on)
-        m.add_command(label="0.5초 빠르게  ([)", state=on,
-                      command=lambda: self._sub_shift(-0.5))
-        m.add_command(label="0.5초 늦게  (])", state=on,
-                      command=lambda: self._sub_shift(0.5))
+        m.add_command(label="대사 검색…  (Ctrl+Shift+F)", command=self.show_dialog)
+        m.add_separator()
+        if pl.has_audio:
+            sp = tk.Menu(m, tearoff=0, font=_font(9))
+            self._speech_menu(sp)
+            m.add_cascade(label="음성 인식 설정", menu=sp)
+        if tr is not None:
+            self._trans_menu(m, tr)
         off = self._sub_offset()
-        if off:
-            m.add_command(label="싱크 되돌리기  (지금 %+.1f초)" % off,
-                          command=lambda: self._sub_shift(None))
+        sy = tk.Menu(m, tearoff=0, font=_font(9))
+        sy.add_command(label="0.5초 빠르게  ([)", command=lambda: self._sub_shift(-0.5))
+        sy.add_command(label="0.5초 늦게  (])", command=lambda: self._sub_shift(0.5))
+        sy.add_command(label="되돌리기", command=lambda: self._sub_shift(None),
+                       state="normal" if off else "disabled")
+        m.add_cascade(label="싱크" + ("  (지금 %+.1f초)" % off if off else ""),
+                      menu=sy, state=on)
         sz = tk.Menu(m, tearoff=0, font=_font(9))
         for v, label in self.SUB_SIZES:
             sz.add_radiobutton(label=label, value=v, variable=self._sub_size,
@@ -756,10 +760,10 @@ class SubsMixin:
         sz.add_separator()
         sz.add_command(label="크게  (Alt+Insert)", command=lambda: self._sub_resize(1))
         sz.add_command(label="작게  (Alt+Delete)", command=lambda: self._sub_resize(-1))
-        m.add_cascade(label="크기  (지금 %d%%)" % self._sub_size.get(), menu=sz)
-        if self._sub_pos != [0.0, 0.0]:
-            m.add_command(label="위치 되돌리기  (Alt+화살표로 옮김)",
-                          command=self._sub_move_reset)
+        sz.add_separator()
+        sz.add_command(label="위치 되돌리기  (Alt+화살표로 옮김)", command=self._sub_move_reset,
+                       state="disabled" if self._sub_pos == [0.0, 0.0] else "normal")
+        m.add_cascade(label="크기·위치  (지금 %d%%)" % self._sub_size.get(), menu=sz)
         if tr is not None and tr.src:
             self._sub_enc.set(self.preview["sub_enc"].get(tr.src, ""))
             en = tk.Menu(m, tearoff=0, font=_font(9))

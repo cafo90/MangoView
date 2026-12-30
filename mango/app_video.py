@@ -125,9 +125,9 @@ class VideoMixin:
             pv["sbox"].configure(width=1)
             pv["sub_st"] = None
             self._sub_row(True)
-            pv["sbar"].pack(side="right", before=pv["exif_btn"])
+            pv["rot"].pack_forget()    # 동영상은 회전할 수 없다
         else:
-            pv["sbar"].pack_forget()
+            pv["rot"].pack(side="right", before=pv["exif_btn"])
         self._pv_chrome()
         go, self._v_from = self._v_from, None
         if not is_video(rec):

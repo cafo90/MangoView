@@ -168,62 +168,84 @@ class FilesMixin:
         return [g.recs[i] for i in idxs if 0 <= i < len(g.recs)]
 
     def show_menu(self, e, recs):
+        """파일의 오른쪽 메뉴. 목록과 크게 보기가 같은 순서: 보기 | 자막 만들기 | 복사 | 삭제.
+        앱 설정은 여기 두지 않는다 (⋯ 메뉴)."""
         m = tk.Menu(self.root, tearoff=0, font=_font(9))
-        pv, n = self.preview, len(recs)
-        if pv is None and n == 1:
-            m.add_command(label="크게 보기  (Enter)", command=lambda: self.open_preview(
-                self.view_recs.index(recs[0])))
+        pv, n, rec = self.preview, len(recs), recs[0]
+        remote = mvremote.is_remote(self.zip_path)
+
+        def line():
+            if m.index("end") is not None and m.type("end") != "separator":
+                m.add_separator()
+
+        def sub(label, fill):
+            s = tk.Menu(m, tearoff=0, font=_font(9))
+            fill(s)
+            m.add_cascade(label=label, menu=s)
+
+        if pv is None:
+            if n == 1:
+                m.add_command(label="크게 보기  (Enter)", command=lambda: self.open_preview(
+                    self.view_recs.index(rec)))
+            vids = [r for r in recs if is_video(r)]
+            seen = [r for r in vids if self.seen_part(r)]
+            line()
+            if vids:
+                m.add_command(label="자막 만들기%s" % (
+                    " (%d개)…" % len(vids) if len(vids) > 1 else ""),
+                    command=lambda: self.make_subs(vids))
+            if seen:
+                m.add_command(label="보던 곳 지우기 (처음부터 재생)",
+                              command=lambda: self._vpos_forget(seen))
+        else:
+            if not is_video(rec):
+                sub("회전", self._rot_menu_items)
+            elif self._player is not None:
+                sub("자막", self._sub_menu_items)
+                m.add_command(label="장면 저장  (Ctrl+S)", command=self._shot_save)
+            if self._ss is None:
+                sub("크기 맞춤  (Z)", self._fit_menu_items)
+                m.add_command(label="전체화면 끄기  (F)" if pv["fs"] else "전체화면  (F)",
+                              command=self._pv_toggle_fs)
+        line()
         m.add_command(label=("%d개 파일 복사" % n if n > 1 else "동영상 파일 복사"
-                             if is_video(recs[0]) else "이미지 복사") + "  (Ctrl+C)",
+                             if is_video(rec) else "이미지 복사") + "  (Ctrl+C)",
                       command=lambda: self.copy_recs(recs))
-        if pv is not None:
-            m.add_command(label="정보 복사", command=lambda: self.copy_info(recs[0]))
+        m.add_command(label="경로 복사  (Ctrl+Shift+C)", command=lambda: self.copy_paths(recs))
         if n == 1:
-            if not mvremote.is_remote(self.zip_path):
-                m.add_command(label="탐색기에서 보기",
-                              command=lambda: self.reveal(recs[0]))
+            m.add_command(label="정보 복사", command=lambda: self.copy_info(rec))
         m.add_command(label="내보내기%s…  (Ctrl+E)" % (" (%d개)" % n if n > 1 else ""),
                       command=lambda: self.export_recs(recs))
-        vids = [r for r in recs if is_video(r)]
-        if pv is None and vids:
-            m.add_command(label="자막 만들기%s" % (
-                " (%d개)…" % len(vids) if len(vids) > 1 else ""),
-                command=lambda: self.make_subs(vids))
-        seen = [r for r in vids if self.seen_part(r)]
-        if pv is None and seen:
-            m.add_command(label="보던 곳 지우기 (처음부터 재생)",
-                          command=lambda: self._vpos_forget(seen))
-        if pv is None and not mvremote.is_remote(self.zip_path) and {
-                r.name for r in recs} == {r.name for r in self.target_recs()}:
-            m.add_separator()
+        if n == 1 and not remote:
+            m.add_command(label="탐색기에서 보기", command=lambda: self.reveal(rec))
+        if not remote and (self._ss is None if pv is not None else {
+                r.name for r in recs} == {r.name for r in self.target_recs()}):
+            line()
             m.add_command(label="휴지통으로 보내기  (Del)" if os.path.isdir(self.zip_path)
-                          else "zip에서 삭제  (Del)", command=lambda: self._menu_delete(recs))
-        if pv is not None and not is_video(recs[0]):
-            m.add_separator()
-            m.add_command(label="오른쪽으로 회전  (R)", command=lambda: self._pv_rotate(1))
-            m.add_command(label="왼쪽으로 회전  (Shift+R)",
-                          command=lambda: self._pv_rotate(-1))
-            m.add_command(label="좌우 반전  (H)", command=self._pv_flip)
-        if pv is not None and self._ss is None:
-            fm = tk.Menu(m, tearoff=0, font=_font(9))
-            self._fit_menu_items(fm)
-            m.add_cascade(label="크기 맞춤  (Z)", menu=fm)
-        if pv is not None and self._player is not None:
-            sm = tk.Menu(m, tearoff=0, font=_font(9))
-            self._sub_menu_items(sm)
-            m.add_cascade(label="자막", menu=sm)
-            m.add_checkbutton(label=self.GPU_LABEL, variable=self._gpu_var,
-                              command=self._gpu_apply)
-            m.add_command(label="지금 장면 저장  (Ctrl+S)", command=self._shot_save)
-            if self._shot_dir:
-                m.add_command(label="장면 저장 폴더 바꾸기…", command=self._shot_folder)
-        if pv is not None and self._ss is None and not mvremote.is_remote(self.zip_path):
-            m.add_separator()
-            m.add_command(label="휴지통으로 보내기  (Del)" if os.path.isdir(self.zip_path)
-                          else "zip에서 삭제  (Del)", command=self._pv_delete)
-        m.add_separator()
-        m.add_checkbutton(label="항상 위  (T)", variable=self._top_var,
-                          command=lambda: self.toggle_topmost(self._top_var.get()))
+                          else "zip에서 삭제  (Del)",
+                          command=self._pv_delete if pv is not None
+                          else lambda: self._menu_delete(recs))
+        self._popup(m, e)
+
+    def show_blank_menu(self, e):
+        """목록의 빈 곳의 오른쪽 메뉴. 아직 연 것이 없으면 여는 메뉴."""
+        m = tk.Menu(self.root, tearoff=0, font=_font(9))
+        if self.zip_path:
+            on = "normal" if self.view_recs else "disabled"
+            m.add_command(label="새로고침  (Ctrl+R)", command=self.refresh)
+            m.add_command(label="모두 선택  (Ctrl+A)", command=self.grid.select_all, state=on)
+            m.add_command(label="슬라이드쇼 시작  (F5)", command=self.ss_start, state=on)
+        else:
+            self._open_menu_items(m)
+        self._popup(m, e)
+
+    def _rot_menu_items(self, m):
+        m.add_command(label="오른쪽으로 회전  (R)", command=lambda: self._pv_rotate(1))
+        m.add_command(label="왼쪽으로 회전  (Shift+R)", command=lambda: self._pv_rotate(-1))
+        m.add_command(label="좌우 반전  (H)", command=self._pv_flip)
+
+    @staticmethod
+    def _popup(m, e):
         try:
             m.tk_popup(e.x_root, e.y_root)
         finally:
@@ -255,6 +277,7 @@ class FilesMixin:
         except Exception as exc:
             self.status("복사 실패: %s" % exc)
             return
+        self.status("정보를 복사했습니다")
         self._pv_toast("정보를 복사했습니다")
 
     def copy_paths(self, recs=None):

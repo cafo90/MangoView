@@ -169,8 +169,6 @@ class ZoomMixin:
             z.add_command(label="%d%%" % p,
                           command=lambda p=p: self._pv_set_scale(p / 100.0))
         m.add_cascade(label="지금 파일만 확대·축소", menu=z)
-        m.add_command(label="전체화면 끄기  (F)" if pv["fs"] else "전체화면  (F)",
-                      command=self._pv_toggle_fs)
 
     def _pv_scroll(self, d):
         """폭에 맞춘 긴 사진을 휠로 위아래로 (d: 화면 높이 비율). 끝이면 False."""

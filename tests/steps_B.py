@@ -7,6 +7,8 @@ def steps(a):
     a._cue_toggle(); yield 900; note('목록',a._cue_shown()); 
     a._cue_scroll(2) if a._cue_scroll.__code__.co_argcount==2 else None; yield 100
     a._sub_menu(a.root); a._ss_menu(a.root); yield 100
+    e=Ev(); e.widget=g; a.show_menu(e,[a.preview['rec']]); q=a.preview
+    if 'rot' in q: note('동영상의 바',[bool(q['rot'].winfo_ismapped()),[bool(q[k].winfo_ismapped()) for k in('vsub','son','clist','vseek')],q['vseek'].winfo_width()>150])
     for k in 's s [ ] m m k k j l <Key-5> <space> <space> <Right> <Alt-Up> <Alt-Down> <Alt-Left> <Alt-Insert> <Alt-Delete>'.split():
         k={'[':'<Key-bracketleft>',']':'<Key-bracketright>'}.get(k,k); try_(k,lambda:a.root.event_generate(k if k[0]=='<' else '<Key-%s>'%k)); yield 150
     ans['dir']=W; os.makedirs(W+'/shot'); ans['dir']=W+'/shot'; a._shot_save(); yield 900; note('장면',[x.split('.')[-1] for x in os.listdir(W+'/shot')]+asked[-1:])

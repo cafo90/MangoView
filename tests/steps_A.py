@@ -17,6 +17,8 @@ def steps(a):
     for dx,dy in((1,0),(0,1),(1,1),(-1,0)): g.move_sel(dx,dy); yield 40
     note('sel',g.sel); e=Ev(); e.widget=g
     a.show_menu(e,[g.recs[ph[0]]]); a.show_menu(e,[g.recs[i] for i in ph[:3]]); yield 100
+    if hasattr(a,'show_blank_menu'):
+        a.show_blank_menu(e); a._open_menu(); note('빈 곳과 열기 메뉴',popped[-2:])
     a._dens_step(1); yield 200; a._dens_step(-1); yield 200
     a.copy_info(g.recs[ph[0]]); g.sel_set.update(ph[:2]); a.copy_paths(); a.copy_recs(); yield 200; note('상태',a.root.title())
     a.toggle_favorite(); yield 100; a.toggle_topmost(); yield 50; a.toggle_topmost()
@@ -26,7 +28,7 @@ def steps(a):
     for k in '<Right> <Right> <Left> <Key-plus> <Key-plus> <Key-minus> r R h i i z w a <Key-1> <Key-0> <F1> <F1> <Down> <Up> f f <Tab> <Tab> <Prior> <Next> <Home> <End> t t'.split():
         try_(k,lambda:a.root.event_generate(k if k[0]=='<' else '<Key-%s>'%k)); yield 130
     for m in('fit','width','height','fill','orig'): try_(m,lambda:a._fit_set(m)); yield 80
-    a._fit_set('fit')
+    a._fit_set('fit'); a.show_menu(e,[a.preview['rec']]); note('사진의 회전 버튼','rot' not in a.preview or bool(a.preview['rot'].winfo_ismapped()))
     a._pv_zoom(1.5); a._pv_rotate(1); a._pv_flip(); yield 150
     for m in(a._fit_menu,a._ss_menu): m(a.root); yield 50
     a._pv_help(); yield 100; a._pv_help(); a._pv_toast('시험',100)
@@ -52,4 +54,5 @@ def steps(a):
     for m in('recent_menu','more_menu'):
         x=getattr(a,m,None); 
         if x is not None: note(m,[z[0] if m=='more_menu' else 0 for z in menu(x)])
+    if hasattr(a,'rescan_ask'): a.rescan_ask(); yield from opened(a,0); note('다시 스캔',[asked[-1][:2],len(a.records)])
     a.refresh(); yield from opened(a,0); note('새로고침',st(a)[:2]); a.show_recent_picker(''); yield 500; 

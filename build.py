@@ -3,7 +3,7 @@
 
   python build.py              # 빌드 -> 시험 -> 교체 -> 바꾼 exe 확인
   python build.py --no-install # 빌드와 시험만
-  python build.py --release    # 배포할 zip, 부품 소스, SHA-256을 dist 폴더에
+  python build.py --release    # 배포할 zip, SHA-256, (부품이 바뀌었으면) 부품 소스를 dist 폴더에
 
 빌드는 임시 폴더에서 하므로 시험에 떨어지면 쓰던 exe는 그대로다. 교체하다 막히면 되돌린다.
 버전은 mango/__init__.py에서 읽는다. 배포 순서는 tests/README.md.
@@ -26,6 +26,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import notices
+from mango.config import SOURCE_URL
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.join(ROOT, "tests")
@@ -117,6 +118,29 @@ def release_check(root):
     return v, git(root, "rev-parse", "HEAD")
 
 
+def parts_url(version):
+    return "%s/releases/download/v%s/MangoView-%s-parts-src.zip" % (SOURCE_URL, version, version)
+
+
+def online(url):
+    return not subprocess.run(["curl", "-sSfIL", "--retry", "2", "-m", "60", "-o", os.devnull, url],
+                              capture_output=True).returncode
+
+
+def parts_home(root, version, alive=online):
+    """부품 소스 묶음이 있는 버전. 소스가 똑같은 배포판의 묶음이 받아지면 다시 올리지 않고 그것을 쓴다."""
+    def sources(text):
+        return {(x["file"], x["sha256"]) for x in json.loads(text) if x["file"]}
+
+    with open(os.path.join(root, "parts.json"), encoding="utf-8") as f:
+        now = sources(f.read())
+    for tag in git(root, "tag", "--list", "v*", "--sort=v:refname").split():
+        # 처음 나온 버전부터: 뒤의 것은 묶음 없이 주소만 적었을 수 있다
+        if sources(git(root, "show", tag + ":parts.json")) == now and alive(parts_url(tag[1:])):
+            return tag[1:]
+    return version
+
+
 def pack(dist, root, version, out, licenses):
     """dist의 exe와 _internal만 골라 묶는다 (시험하며 생긴 기록 파일은 빼고). zip 경로를 돌려준다."""
     top = "MangoView-" + version
@@ -137,15 +161,19 @@ def pack(dist, root, version, out, licenses):
     return z
 
 
-def release(dist, version, commit):
-    """묶은 zip을 풀어 켜 본 뒤에야 제 이름을 붙인다."""
+def release(dist, version, commit, home):
+    """묶은 zip을 풀어 켜 본 뒤에야 제 이름을 붙인다. home: 부품 소스 묶음이 있는 버전."""
     out = os.path.join(ROOT, "dist")
     lic = os.path.join(WORK, "licenses")
-    notices.collect(os.path.join(WORK, "build", "MangoView"), os.path.join(dist, "_internal"), lic)
+    notices.collect(os.path.join(WORK, "build", "MangoView"), os.path.join(dist, "_internal"), lic,
+                    parts_url(home))
     z = pack(dist, ROOT, version, out, lic)
-    src = os.path.join(out, "MangoView-%s-parts-src.zip" % version)    # GitHub는 한글 이름을 바꾼다
+    files = [z]
+    if home == version:
+        files.append(os.path.join(out, "MangoView-%s-parts-src.zip" % version))  # GitHub는 한글 이름을 바꾼다
     try:
-        notices.pack_sources(src + ".tmp")
+        for p in files[1:]:
+            notices.pack_sources(p + ".tmp")
         test_dir = os.path.join(WORK, "unzipped")
         with zipfile.ZipFile(z + ".tmp") as h:
             h.extractall(test_dir)             # 풀면서 CRC도 확인한다
@@ -155,19 +183,19 @@ def release(dist, version, commit):
         if release_check(ROOT) != (version, commit):
             raise Fail("빌드하는 동안 커밋이 바뀌었습니다")
         sums = ""
-        for p in (z, src):
+        for p in files:
             with open(p + ".tmp", "rb") as f:
                 sums += "%s *%s\n" % (hashlib.file_digest(f, "sha256").hexdigest(),
                                       os.path.basename(p))
-        for p in (z, src):
+        for p in files:
             retry(os.replace, p + ".tmp", p)
     finally:
-        for p in (z, src):
+        for p in files:
             remove(p + ".tmp")
     with open(os.path.join(out, "MangoView-%s-SHA256.txt" % version), "w", encoding="utf-8",
               newline="\n") as f:
         f.write(sums)
-    return (z, src), sums
+    return files, sums
 
 
 def build(version):
@@ -357,7 +385,12 @@ def main():
             version, commit = release_check(ROOT)
             notices.check_conflicts()
             say("부품 소스를 확인하는 중…")
-            notices.fetch()
+            home = parts_home(ROOT, version)
+            if home == version:
+                notices.fetch()
+                say("부품 소스를 새로 묶습니다 (같은 묶음이 GitHub에 없음)")
+            else:
+                say("부품 소스는 v%s에 올린 것을 씁니다" % home)
         else:
             version = dev_version(ROOT)
         if not (a.no_install or a.release) and in_use(os.path.join(ROOT, "MangoView.exe")):
@@ -371,10 +404,11 @@ def main():
             return
         if a.release:
             say("zip을 만들고 풀어서 시험하는 중…")
-            files, sums = release(dist, version, commit)
+            files, sums = release(dist, version, commit, home)
             for p in files:
                 say("만듦: %s (%.0fMB)" % (p, os.path.getsize(p) / 1e6))
-            print(sums + "직접 풀어서 확인한 뒤 tests/README.md의 \"배포\" 4번대로 올립니다 (버전 %s, 커밋 %s)"
+            print(sums + "릴리스 설명에 적을 부품 소스 주소: " + parts_url(home))
+            print("직접 풀어서 확인한 뒤 tests/README.md의 \"배포\" 4번대로 올립니다 (버전 %s, 커밋 %s)"
                   % (version, commit[:12]))
             return
         say("교체하는 중…")

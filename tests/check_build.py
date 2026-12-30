@@ -201,6 +201,25 @@ def release_cases():
     stops("배포할 수 없는 부품", "배포할 수 없습니다", notices.check_conflicts)
     notices.load = load
 
+    def home(name, want, sha, alive=lambda url: True):
+        global bad
+        write("parts.json", '[{"file": "x.gz", "sha256": "%s"}, {"file": ""}]' % sha)
+        got = build.parts_home(r, "9.0.0", alive)
+        ok = got == want
+        bad += not ok
+        print("통과" if ok else "실패", "부품 소스:", name, "->", got)
+
+    g("tag", "-d", "v1.2.3")
+    for tag, sha in (("v1.9.0", "a"), ("v1.10.0", "a"), ("v1.11.0", "b")):
+        write("parts.json", '[{"file": "x.gz", "sha256": "%s"}]' % sha)
+        commit() if tag != "v1.10.0" else None
+        g("tag", tag)
+    home("같으면 처음 올린 버전 것", "1.9.0", "a")
+    home("뒤에 바뀐 것과 같음", "1.11.0", "b")
+    home("바뀌었으면 새로", "9.0.0", "c")
+    home("처음 것이 없어졌으면 다음 것", "1.10.0", "a", lambda url: "1.9.0" not in url)
+    home("다 없어졌으면 새로", "9.0.0", "a", lambda url: False)
+
 
 release_cases()
 shutil.rmtree(T, ignore_errors=True)

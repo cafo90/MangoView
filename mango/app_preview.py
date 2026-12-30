@@ -37,7 +37,7 @@ class PreviewMixin:
     def _build_preview(self, idx, rec):
         """다크 몰입형 미리보기 오버레이를 만든다 (밝은 툴바/상태바는 숨김)."""
         pf = tk.Frame(self.root, bg=PV_BG)
-        # ---- 위: 파일 정보 | 확대/정보/전체화면/닫기
+        # ---- 위: 목록으로 | 파일 정보 | 정보/회전/확대/슬라이드쇼/전체화면
         top = tk.Frame(pf, bg=HDR)
         top.pack(fill="x", side="top")
         FlatButton(top, "←  목록", self.close_preview, bg=HDR, fg=HDR_DIM,
@@ -51,9 +51,7 @@ class PreviewMixin:
             o.update(kw)
             return FlatButton(parent, txt, cmd, **o)
 
-        tbtn(top, "✕", self.close_preview, font=_font(11), padx=12
-             ).pack(side="right", padx=(2, 12))
-        tbtn(top, "전체화면", self._pv_toggle_fs).pack(side="right", padx=2)
+        tbtn(top, "전체화면", self._pv_toggle_fs).pack(side="right", padx=(2, 12))
         ssb = tbtn(top, "슬라이드쇼 ▾", lambda: self._ss_menu(ssb))
         ssb.pack(side="right", padx=2)
         zg = tk.Frame(top, bg=HDR_BTN)
@@ -69,25 +67,10 @@ class PreviewMixin:
         fitb = tbtn(zg, "", lambda: self._fit_menu(fitb), bg=HDR_BTN, fg=HDR_FG,
                     width=11, padx=4)
         fitb.pack(side="left")
-        tbtn(top, "⇋", self._pv_flip, font=_font(11), padx=7, pady=2
-             ).pack(side="right")
-        tbtn(top, "↻", lambda: self._pv_rotate(1), font=_font(11), padx=7,
-             pady=2).pack(side="right")
-        tbtn(top, "↺", lambda: self._pv_rotate(-1), font=_font(11), padx=7,
-             pady=2).pack(side="right")
-        # 동영상일 때만 "정보" 오른쪽에: 자막 메뉴 | 음성 인식 켜기 또는 켜짐/꺼짐 | 지금 자막
-        sbar = tk.Frame(top, bg=HDR)
-        vsub = tbtn(sbar, "자막 ▾", lambda: self._sub_menu(vsub), bg=HDR_BTN, fg=HDR_FG,
-                    padx=10, pady=4)
-        vsub.pack(side="left", padx=(8, 4))
-        son = tbtn(sbar, "", None)
-        clist = tbtn(sbar, "목록", self._cue_toggle, padx=8)
-        sbox = tk.Frame(sbar, bg=HDR, width=1, height=26)      # 글이 바뀌어도 옆이 흔들리지 않게
-        sbox.pack_propagate(False)
-        sinfo = tk.Label(sbox, text="", bg=HDR, fg=HDR_FG, anchor="w",
-                         font=_font(9), cursor="hand2")
-        sinfo.bind("<Button-1>", lambda e: self._sub_menu(vsub))
-        sinfo.pack(side="left", fill="both", expand=True)
+        rot = tk.Frame(top, bg=HDR)            # 사진일 때만 (_v_open)
+        for txt, cmd in (("↺", lambda: self._pv_rotate(-1)),
+                         ("↻", lambda: self._pv_rotate(1)), ("⇋", self._pv_flip)):
+            tbtn(rot, txt, cmd, font=_font(11), padx=7, pady=2).pack(side="left")
         exb = tbtn(top, "ⓘ  정보", self._pv_toggle_exif)
         exb.pack(side="right", padx=2)
         folder = tk.Label(top, text="", bg=HDR, fg=HDR_DIM, font=_font(10))
@@ -138,13 +121,26 @@ class PreviewMixin:
         vmute.pack(side="right", padx=(8, 2))
         vnote = tk.Label(vbar, text="", bg=HDR, fg=HDR_DIM, font=_font(8))
         vnote.pack(side="right")
+        vshot = tbtn(vbar, "장면 저장", self._shot_save, padx=8)
+        vshot.pack(side="right", padx=(4, 0))
+        # 자막 메뉴 | 음성 인식 켜기 또는 켜짐/꺼짐 | 대사 목록 | 지금 자막 (_sub_row)
+        sbar = tk.Frame(vbar, bg=HDR)
+        sbar.pack(side="right")
+        vsub = tbtn(sbar, "자막 ▾", lambda: self._sub_menu(vsub), bg=HDR_BTN, fg=HDR_FG)
+        vsub.pack(side="left", padx=(0, 4))
+        son = tbtn(sbar, "", None)
+        clist = tbtn(sbar, "대사", self._cue_toggle, padx=8)
+        sbox = tk.Frame(sbar, bg=HDR, width=1, height=26)      # 글이 바뀌어도 옆이 흔들리지 않게
+        sbox.pack_propagate(False)
+        sinfo = tk.Label(sbox, text="", bg=HDR, fg=HDR_FG, anchor="w",
+                         font=_font(9), cursor="hand2")
+        sinfo.bind("<Button-1>", lambda e: self._sub_menu(vsub))
+        sinfo.pack(side="left", fill="both", expand=True)
         vseek = FlatSlider(vbar, from_=0, to=1, value=0, length=200, height=22,
                            bg=HDR, track="#34373d", fill=ACC, knob=HDR_FG,
                            knob_line=HDR, on_drag=self._v_drag,
                            on_release=self._v_release, on_hover=self._tip_hover)
         vseek.pack(side="left", fill="x", expand=True, padx=(4, 12))
-        vshot = tbtn(vbar, "장면 저장", self._shot_save, padx=8)
-        vshot.pack(side="right", padx=(8, 0))
         tip = tk.Label(pf, bg="#1a1d22", fg=HDR_FG, font=_font(9, "bold"), compound="top",
                        bd=0, padx=4, pady=4, highlightthickness=1,
                        highlightbackground="#3a3f47")
@@ -172,11 +168,11 @@ class PreviewMixin:
             "tmp": False, "photo": None, "drag": False, "sidx": idx,
             "sup": False, "top": top, "bot": bot, "strip": strip, "scale": sc,
             "line": line, "body": body, "vbar": vbar, "vplay": vplay, "vtime": vtime,
-            "vseek": vseek, "vmute": vmute, "vnote": vnote, "vdisp": None,
+            "vseek": vseek, "vmute": vmute, "vshot": vshot, "vnote": vnote, "vdisp": None,
             "vvol": vvol, "chrome": None, "rtop": False, "rbot": False,
             "idle": False, "ptr": None, "toast": None, "toast_t": None,
             "hint": hint, "job": job,
-            "help": None, "sbar": sbar, "vsub": vsub, "son": son, "sbox": sbox, "sinfo": sinfo,
+            "help": None, "rot": rot, "sbar": sbar, "vsub": vsub, "son": son, "sbox": sbox, "sinfo": sinfo,
             "clist": clist, "cue": self._cue_new(), "sr_t": 0.0, "sub_txt": "", "sub_pick": None,
             "sub_enc": {}, "sp_note": "", "sp_t": 0.0,
             "tip": tip, "tip_t": None, "tip_im": None, "tip_ph": None}
@@ -355,8 +351,7 @@ class PreviewMixin:
         pv = self.preview
         try:
             try:
-                avail = max(240, self.root.winfo_width() - 950 - (
-                    pv["sbar"].winfo_reqwidth() if is_video(rec) else 0))
+                avail = max(240, self.root.winfo_width() - (820 if is_video(rec) else 910))
             except Exception:
                 avail = 600
             pv["folder"].configure(text="%s  /  " % fit_text(
