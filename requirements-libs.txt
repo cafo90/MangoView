@@ -1,0 +1,6 @@
+# _libs 폴더에 넣는 것: pip install --target _libs --no-deps --only-binary :all: -r requirements-libs.txt
+bcrypt==5.1.0
+invoke==3.0.4
+av==17.1.0
+paramiko==5.1.0
+PyNaCl==1.6.2

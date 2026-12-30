@@ -1,0 +1,889 @@
+[
+ {
+  "name": "ffmpeg",
+  "version": "8.1.1",
+  "license": "LGPL-3.0-or-later (x264, x265와 합쳐 GPL)",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/av*-*.dll",
+   "av.libs/sw*-*.dll"
+  ],
+  "url": "https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz",
+  "file": "ffmpeg-8.1.1.tar.xz",
+  "sha256": "b6863adde98898f42602017462871b5f6333e65aec803fdd7a6308639c52edf3",
+  "text": "ffmpeg-8.1.1"
+ },
+ {
+  "name": "x264",
+  "version": "b35605ac",
+  "license": "GPL-2.0-or-later",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libx264-*.dll"
+  ],
+  "url": "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+  "file": "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+  "sha256": "6eeb82934e69fd51e043bd8c5b0d152839638d1ce7aa4eea65a3fedcf83ff224",
+  "text": "x264-b35605ac"
+ },
+ {
+  "name": "x265",
+  "version": "4.2",
+  "license": "GPL-2.0-or-later",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libx265-*.dll"
+  ],
+  "url": "https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.2.tar.gz",
+  "file": "x265_4.2.tar.gz",
+  "sha256": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210",
+  "text": "x265-4.2"
+ },
+ {
+  "name": "lame",
+  "version": "3.100",
+  "license": "LGPL-2.0-or-later",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libmp3lame-*.dll"
+  ],
+  "url": "http://deb.debian.org/debian/pool/main/l/lame/lame_3.100.orig.tar.gz",
+  "file": "lame_3.100.orig.tar.gz",
+  "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e",
+  "text": "lame-3.100"
+ },
+ {
+  "name": "opus",
+  "version": "1.6.1",
+  "license": "BSD-3-Clause",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libopus-*.dll"
+  ],
+  "url": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+  "file": "opus-1.6.1.tar.gz",
+  "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+  "text": "opus-1.6.1"
+ },
+ {
+  "name": "dav1d",
+  "version": "1.5.3",
+  "license": "BSD-2-Clause",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libdav1d-*.dll"
+  ],
+  "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.3/dav1d-1.5.3.tar.bz2",
+  "file": "dav1d-1.5.3.tar.bz2",
+  "sha256": "e099f53253f6c247580c554d53a13f1040638f2066edc3c740e4c2f15174ce22",
+  "text": "dav1d-1.5.3"
+ },
+ {
+  "name": "libsvtav1",
+  "version": "4.1.0",
+  "license": "BSD-3-Clause-Clear",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libSvtAv1Enc-*.dll"
+  ],
+  "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.1.0/SVT-AV1-v4.1.0.tar.bz2",
+  "file": "SVT-AV1-v4.1.0.tar.bz2",
+  "sha256": "184162d3db3a4448882b17230413b4938ca252eef6b3c5e2f1236b2fcf497881",
+  "text": "libsvtav1-4.1.0"
+ },
+ {
+  "name": "vpx",
+  "version": "1.16.0",
+  "license": "BSD-3-Clause",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libvpx-*.dll"
+  ],
+  "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.16.0.tar.gz",
+  "file": "vpx-1.16.0.tar.gz",
+  "sha256": "7a479a3c66b9f5d5542a4c6a1b7d3768a983b1e5c14c60a9396edc9b649e015c",
+  "text": "vpx-1.16.0"
+ },
+ {
+  "name": "png",
+  "version": "1.6.58",
+  "license": "libpng-2.0",
+  "used_by": "av",
+  "dlls": [],
+  "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.58/libpng-1.6.58.tar.xz",
+  "file": "libpng-1.6.58.tar.xz",
+  "sha256": "28eb403f51f0f7405249132cecfe82ea5c0ef97f1b32c5a65828814ae0d34775",
+  "text": "png-1.6.58"
+ },
+ {
+  "name": "webp",
+  "version": "1.6.0",
+  "license": "BSD-3-Clause",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libwebp*-*.dll",
+   "av.libs/libsharpyuv-*.dll"
+  ],
+  "url": "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz",
+  "file": "webp-1.6.0.tar.gz",
+  "sha256": "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136",
+  "text": "webp-1.6.0"
+ },
+ {
+  "name": "opencore-amr",
+  "version": "0.1.6",
+  "license": "Apache-2.0",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libopencore-amr*-*.dll"
+  ],
+  "url": "https://downloads.sourceforge.net/project/opencore-amr/opencore-amr/opencore-amr-0.1.6.tar.gz",
+  "file": "opencore-amr-0.1.6.tar.gz",
+  "sha256": "483eb4061088e2b34b358e47540b5d495a96cd468e361050fae615b1809dc4a1",
+  "text": "opencore-amr-0.1.6"
+ },
+ {
+  "name": "nv-codec-headers",
+  "version": "13.0.19.0",
+  "license": "MIT",
+  "used_by": "av",
+  "dlls": [],
+  "url": "https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/n13.0.19.0.tar.gz",
+  "file": "n13.0.19.0.tar.gz",
+  "sha256": "86d15d1a7c0ac73a0eafdfc57bebfeba7da8264595bf531cf4d8db1c22940116",
+  "text": "nv-codec-headers-13.0.19.0"
+ },
+ {
+  "name": "amf-headers",
+  "version": "1.5.0",
+  "license": "MIT",
+  "used_by": "av",
+  "dlls": [],
+  "url": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF/releases/download/v1.5.0/AMF-headers-v1.5.0.tar.gz",
+  "file": "AMF-headers-v1.5.0.tar.gz",
+  "sha256": "d569647fa26f289affe81a206259fa92f819d06db1e80cc334559953e82a3f01",
+  "text": "amf-headers-1.5.0"
+ },
+ {
+  "name": "libvpl",
+  "version": "2.16.0",
+  "license": "MIT",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libvpl-*.dll"
+  ],
+  "url": "https://github.com/intel/libvpl/archive/refs/tags/v2.16.0.tar.gz",
+  "file": "v2.16.0.tar.gz",
+  "sha256": "d60931937426130ddad9f1975c010543f0da99e67edb1c6070656b7947f633b6",
+  "text": "libvpl-2.16.0"
+ },
+ {
+  "name": "libiconv",
+  "version": "1.19-1",
+  "license": "LGPL-2.1-or-later",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libiconv-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libiconv-1.19-1.src.tar.zst",
+  "file": "mingw-w64-libiconv-1.19-1.src.tar.zst",
+  "sha256": "74428280c17094da5b702c29b2e1a0abae59556ea5dfdd65705cc8ccc1e000fb",
+  "text": "libiconv-1.19-1"
+ },
+ {
+  "name": "zlib",
+  "version": "1.3.2-2",
+  "license": "Zlib",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/zlib1-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zlib-1.3.2-2.src.tar.zst",
+  "file": "mingw-w64-zlib-1.3.2-2.src.tar.zst",
+  "sha256": "eef69dea52357e01b272d6fd6dc4d7c0773f71260cb7bcde6047c8c383518db3",
+  "text": "zlib-1.3.2-2"
+ },
+ {
+  "name": "gcc",
+  "version": "15.2.0-13",
+  "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+  "used_by": "av",
+  "dlls": [
+   "av.libs/libgcc_s_seh-*.dll",
+   "av.libs/libstdc++-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-15.2.0-13.src.tar.zst",
+  "file": "mingw-w64-gcc-15.2.0-13.src.tar.zst",
+  "sha256": "a676171fe0f41ad46e6b0db2c218f3870199ac7ba01940dea7b540355878b06e",
+  "text": "gcc-15.2.0-13"
+ },
+ {
+  "name": "pyav-ffmpeg",
+  "version": "8.1.1-2",
+  "license": "표시 없음 (FFmpeg 묶음을 만든 스크립트)",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://github.com/PyAV-Org/pyav-ffmpeg/archive/refs/tags/8.1.1-2.tar.gz",
+  "file": "pyav-ffmpeg-8.1.1-2.tar.gz",
+  "sha256": "378cc829facb43b8606d0859935c31d1f9b7c45cffe92482aed20af889ed47b7"
+ },
+ {
+  "name": "av",
+  "version": "17.1.0",
+  "license": "BSD-3-Clause",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/5e/e3/477fa20578c284abeda08d91b63ee9abaebc93445d8feeb989d3d444bae1/av-17.1.0.tar.gz",
+  "file": "av-17.1.0.tar.gz",
+  "sha256": "7f1e71ff621b66253333926f948e00faae11d855b2442133c65128bca64cdeb3"
+ },
+ {
+  "name": "gcc",
+  "version": "16.2.0-7",
+  "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+  "used_by": "pillow_heif",
+  "dlls": [
+   "libgcc_s_seh-*.dll",
+   "libstdc++-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-16.2.0-7.src.tar.zst",
+  "file": "mingw-w64-gcc-16.2.0-7.src.tar.zst",
+  "sha256": "bdd1b2cd820cd67d38b42a174180bdd589b80b97af1a8b042d6c4da9176bac93",
+  "text": "gcc-16.2.0-7"
+ },
+ {
+  "name": "gcc",
+  "version": "16.1.0-5",
+  "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [
+   "pillow_jxl_plugin.libs/libgcc_s_seh-*.dll",
+   "pillow_jxl_plugin.libs/libstdc++-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-16.1.0-5.src.tar.zst",
+  "file": "mingw-w64-gcc-16.1.0-5.src.tar.zst",
+  "sha256": "947166ed372d28ab8ffa25a66bc5e37a60a42e96a686424ce58cad304fcaea15",
+  "text": "gcc-16.1.0-5"
+ },
+ {
+  "name": "libheif",
+  "version": "1.23.7",
+  "license": "LGPL-3.0-or-later",
+  "used_by": "pillow_heif",
+  "dlls": [
+   "libheif-*.dll"
+  ],
+  "url": "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz",
+  "file": "libheif-1.23.7.tar.gz",
+  "sha256": "f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475",
+  "text": "libheif-1.23.7"
+ },
+ {
+  "name": "libde265",
+  "version": "1.1.3-1",
+  "license": "LGPL-3.0-or-later",
+  "used_by": "pillow_heif",
+  "dlls": [
+   "libde265-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libde265-1.1.3-1.src.tar.zst",
+  "file": "mingw-w64-libde265-1.1.3-1.src.tar.zst",
+  "sha256": "53afb489bf59cc6f31630cee418179394d4047d5a60be1315db523a1a357b162",
+  "text": "libde265-1.1.3-1"
+ },
+ {
+  "name": "x265 (MSYS2)",
+  "version": "4.3-1",
+  "license": "GPL-2.0-or-later",
+  "used_by": "pillow_heif",
+  "dlls": [
+   "libx265-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-x265-4.3-1.src.tar.zst",
+  "file": "mingw-w64-x265-4.3-1.src.tar.zst",
+  "sha256": "f2f94e2dd88cd9ce917bd68eb6cb3f41e15d63d56efbfa386416800efa3eae10",
+  "text": "x265-MSYS2-4.3-1"
+ },
+ {
+  "name": "libjxl",
+  "version": "0.12.0-1",
+  "license": "BSD-3-Clause",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [
+   "pillow_jxl_plugin.libs/libjxl*-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libjxl-0.12.0-1.src.tar.zst",
+  "file": "mingw-w64-libjxl-0.12.0-1.src.tar.zst",
+  "sha256": "2f2e1c4537d8824898a713fa3e7d475e66223b0b1b20141dfa73b26da5bc4a54",
+  "text": "libjxl-0.12.0-1"
+ },
+ {
+  "name": "highway",
+  "version": "1.4.0-3",
+  "license": "Apache-2.0 OR BSD-3-Clause",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [
+   "pillow_jxl_plugin.libs/libhwy-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-highway-1.4.0-3.src.tar.zst",
+  "file": "mingw-w64-highway-1.4.0-3.src.tar.zst",
+  "sha256": "ce2cbf7c1c2af92796a35250a3e3e5669968446656dc78b278d89ac650ed14bb",
+  "text": "highway-1.4.0-3"
+ },
+ {
+  "name": "brotli",
+  "version": "1.2.0-1",
+  "license": "MIT",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [
+   "pillow_jxl_plugin.libs/libbrotli*-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-brotli-1.2.0-1.src.tar.zst",
+  "file": "mingw-w64-brotli-1.2.0-1.src.tar.zst",
+  "sha256": "2f0f93875aac21990d20f1eaf0ad8b970eb6f186c663c77ae47aaaf9e5711fcf",
+  "text": "brotli-1.2.0-1"
+ },
+ {
+  "name": "lcms2",
+  "version": "2.19.1-1",
+  "license": "MIT",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [
+   "pillow_jxl_plugin.libs/liblcms2-*.dll"
+  ],
+  "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lcms2-2.19.1-1.src.tar.zst",
+  "file": "mingw-w64-lcms2-2.19.1-1.src.tar.zst",
+  "sha256": "83414d0d95c5cb2548d3050670694e9efc64304a52190f42bcad951efa038b41",
+  "text": "lcms2-2.19.1-1"
+ },
+ {
+  "name": "pillow_heif",
+  "version": "1.9.0",
+  "license": "BSD-3-Clause",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/46/b8/bef426073bdb089d30e053bcc6b2800d2be756ff2cf93eea34fa68bc92f0/pillow_heif-1.9.0.tar.gz",
+  "file": "pillow_heif-1.9.0.tar.gz",
+  "sha256": "8a13d15106c9dbbd66a65966edee2ee0de3950c18dc3ea42912442cda803ea4c"
+ },
+ {
+  "name": "pillow-jxl-plugin",
+  "version": "1.3.8",
+  "license": "GPL-3.0-or-later",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/02/75/810608d489c2d453e16a0866de5edea2bedd728e8830da22a1ec633f3b80/pillow_jxl_plugin-1.3.8.tar.gz",
+  "file": "pillow_jxl_plugin-1.3.8.tar.gz",
+  "sha256": "4430fd7757899742079c548a7d2537d6d63cf0f1d323180095bc0f6f03d9d4fa"
+ },
+ {
+  "name": "paramiko",
+  "version": "5.1.0",
+  "license": "LGPL-2.1-or-later",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/76/cb/b1fde76618d84b1acf54d3d03d2b833ba5878afd12b9899346cc080f209d/paramiko-5.1.0.tar.gz",
+  "file": "paramiko-5.1.0.tar.gz",
+  "sha256": "239b5f9b2a53006cd54f83cf8495ee742083708ead947882c8dd2786de79f39b"
+ },
+ {
+  "name": "rawpy",
+  "version": "0.28.0",
+  "license": "MIT (LibRaw: LGPL-2.1 OR CDDL-1.0)",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/84/17/d9b34cdf64b1377e4f9d070375674276a5f68954741849592eda81c67557/rawpy-0.28.0.tar.gz",
+  "file": "rawpy-0.28.0.tar.gz",
+  "sha256": "3176c865b786dfec4e54251759f98e5a00733035f1f256e8c09909c59b5353d2"
+ },
+ {
+  "name": "certifi",
+  "version": "2026.1.4",
+  "license": "MPL-2.0",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/e0/2d/a891ca51311197f6ad14a7ef42e2399f36cf2f9bd44752b3dc4eab60fdc5/certifi-2026.1.4.tar.gz",
+  "file": "certifi-2026.1.4.tar.gz",
+  "sha256": "ac726dd470482006e014ad384921ed6438c457018f4b3d204aea4281258b2120"
+ },
+ {
+  "name": "tqdm",
+  "version": "4.70.1",
+  "license": "MPL-2.0 AND MIT",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz",
+  "file": "tqdm-4.70.1.tar.gz",
+  "sha256": "cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4"
+ },
+ {
+  "name": "bon",
+  "version": "3.9.3",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/bon/bon-3.9.3.crate",
+  "file": "bon-3.9.3.crate",
+  "sha256": "a602c73c7b0148ec6d12af6fd5cc7a46e2eacc8878271a999abac56eed12f561"
+ },
+ {
+  "name": "bon-macros",
+  "version": "3.9.3",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/bon-macros/bon-macros-3.9.3.crate",
+  "file": "bon-macros-3.9.3.crate",
+  "sha256": "6dee98b0db6a962de883bf5d20362dee4d7ca0d12fe39a7c6c73c844e1cd7c1f"
+ },
+ {
+  "name": "bytemuck",
+  "version": "1.25.1",
+  "license": "Zlib OR Apache-2.0 OR MIT",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/bytemuck/bytemuck-1.25.1.crate",
+  "file": "bytemuck-1.25.1.crate",
+  "sha256": "d6aedf8ae72766347502cf3cb4f41cf5e9cc37d28bee90f1fdaaae15f9cf9424",
+  "text": "bytemuck-1.25.1"
+ },
+ {
+  "name": "byteorder",
+  "version": "1.5.0",
+  "license": "Unlicense OR MIT",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/byteorder/byteorder-1.5.0.crate",
+  "file": "byteorder-1.5.0.crate",
+  "sha256": "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b",
+  "text": "byteorder-1.5.0"
+ },
+ {
+  "name": "cc",
+  "version": "1.2.67",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/cc/cc-1.2.67.crate",
+  "file": "cc-1.2.67.crate",
+  "sha256": "e17dd265a7d0f31ef544e1b20e03add05d3b45b491b633b10d67145d2acc1a38"
+ },
+ {
+  "name": "cfg-if",
+  "version": "1.0.4",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.4.crate",
+  "file": "cfg-if-1.0.4.crate",
+  "sha256": "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801",
+  "text": "cfg-if-1.0.4"
+ },
+ {
+  "name": "cmake",
+  "version": "0.1.58",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/cmake/cmake-0.1.58.crate",
+  "file": "cmake-0.1.58.crate",
+  "sha256": "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
+ },
+ {
+  "name": "crunchy",
+  "version": "0.2.4",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/crunchy/crunchy-0.2.4.crate",
+  "file": "crunchy-0.2.4.crate",
+  "sha256": "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
+ },
+ {
+  "name": "darling",
+  "version": "0.23.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/darling/darling-0.23.0.crate",
+  "file": "darling-0.23.0.crate",
+  "sha256": "25ae13da2f202d56bd7f91c25fba009e7717a1e4a1cc98a76d844b65ae912e9d"
+ },
+ {
+  "name": "darling_core",
+  "version": "0.23.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/darling_core/darling_core-0.23.0.crate",
+  "file": "darling_core-0.23.0.crate",
+  "sha256": "9865a50f7c335f53564bb694ef660825eb8610e0a53d3e11bf1b0d3df31e03b0"
+ },
+ {
+  "name": "darling_macro",
+  "version": "0.23.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/darling_macro/darling_macro-0.23.0.crate",
+  "file": "darling_macro-0.23.0.crate",
+  "sha256": "ac3984ec7bd6cfa798e62b4a642426a5be0e68f9401cfc2a01e3fa9ea2fcdb8d"
+ },
+ {
+  "name": "find-msvc-tools",
+  "version": "0.1.9",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/find-msvc-tools/find-msvc-tools-0.1.9.crate",
+  "file": "find-msvc-tools-0.1.9.crate",
+  "sha256": "5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582"
+ },
+ {
+  "name": "half",
+  "version": "2.7.1",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/half/half-2.7.1.crate",
+  "file": "half-2.7.1.crate",
+  "sha256": "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b",
+  "text": "half-2.7.1"
+ },
+ {
+  "name": "heck",
+  "version": "0.5.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/heck/heck-0.5.0.crate",
+  "file": "heck-0.5.0.crate",
+  "sha256": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+ },
+ {
+  "name": "ident_case",
+  "version": "1.0.1",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/ident_case/ident_case-1.0.1.crate",
+  "file": "ident_case-1.0.1.crate",
+  "sha256": "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
+ },
+ {
+  "name": "jpegxl-rs",
+  "version": "0.15.0+libjxl-0.12.0",
+  "license": "GPL-3.0-or-later",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/jpegxl-rs/jpegxl-rs-0.15.0%2Blibjxl-0.12.0.crate",
+  "file": "jpegxl-rs-0.15.0+libjxl-0.12.0.crate",
+  "sha256": "864a347bec893c50ce6dd3e2190db56df2393e2433e8479b1910dd216d3de78c",
+  "text": "jpegxl-rs-0.15.0+libjxl-0.12.0"
+ },
+ {
+  "name": "jpegxl-sys",
+  "version": "0.13.0+libjxl-0.12.0",
+  "license": "GPL-3.0-or-later",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/jpegxl-sys/jpegxl-sys-0.13.0%2Blibjxl-0.12.0.crate",
+  "file": "jpegxl-sys-0.13.0+libjxl-0.12.0.crate",
+  "sha256": "55b1288aadf61d5de2293f36e0d940bfa8203abdf2aaed36989bfd229da5d754",
+  "text": "jpegxl-sys-0.13.0+libjxl-0.12.0"
+ },
+ {
+  "name": "libc",
+  "version": "0.2.186",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/libc/libc-0.2.186.crate",
+  "file": "libc-0.2.186.crate",
+  "sha256": "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66",
+  "text": "libc-0.2.186"
+ },
+ {
+  "name": "once_cell",
+  "version": "1.21.4",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+  "file": "once_cell-1.21.4.crate",
+  "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+  "text": "once_cell-1.21.4"
+ },
+ {
+  "name": "pkg-config",
+  "version": "0.3.33",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pkg-config/pkg-config-0.3.33.crate",
+  "file": "pkg-config-0.3.33.crate",
+  "sha256": "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
+ },
+ {
+  "name": "portable-atomic",
+  "version": "1.13.1",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/portable-atomic/portable-atomic-1.13.1.crate",
+  "file": "portable-atomic-1.13.1.crate",
+  "sha256": "c33a9471896f1c69cecef8d20cbe2f7accd12527ce60845ff44c153bb2a21b49"
+ },
+ {
+  "name": "prettyplease",
+  "version": "0.2.37",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/prettyplease/prettyplease-0.2.37.crate",
+  "file": "prettyplease-0.2.37.crate",
+  "sha256": "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
+ },
+ {
+  "name": "proc-macro2",
+  "version": "1.0.106",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.106.crate",
+  "file": "proc-macro2-1.0.106.crate",
+  "sha256": "8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934"
+ },
+ {
+  "name": "pyo3",
+  "version": "0.29.0",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pyo3/pyo3-0.29.0.crate",
+  "file": "pyo3-0.29.0.crate",
+  "sha256": "cd274650b21d4bfc26a0a47587962c1edb425f69287324355cd040c3ea66071c",
+  "text": "pyo3-0.29.0"
+ },
+ {
+  "name": "pyo3-build-config",
+  "version": "0.29.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pyo3-build-config/pyo3-build-config-0.29.0.crate",
+  "file": "pyo3-build-config-0.29.0.crate",
+  "sha256": "c5e2a7d2f0d013342f295c048ad19237add5154a55b1c5a254c0ec93d4109078"
+ },
+ {
+  "name": "pyo3-ffi",
+  "version": "0.29.0",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pyo3-ffi/pyo3-ffi-0.29.0.crate",
+  "file": "pyo3-ffi-0.29.0.crate",
+  "sha256": "ca85c467da1bbc8d866eea5deff9cf29ea5f7785054a17da36e65bda9c05845b",
+  "text": "pyo3-ffi-0.29.0"
+ },
+ {
+  "name": "pyo3-macros",
+  "version": "0.29.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pyo3-macros/pyo3-macros-0.29.0.crate",
+  "file": "pyo3-macros-0.29.0.crate",
+  "sha256": "9ac53762fd065daa3194dd09337a38bd793a188100fd1a9304c4ab312d901771"
+ },
+ {
+  "name": "pyo3-macros-backend",
+  "version": "0.29.0",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.29.0.crate",
+  "file": "pyo3-macros-backend-0.29.0.crate",
+  "sha256": "4ca3a1557399783172dc5bf39cfca835157732532cba56b71d2292161e53b362"
+ },
+ {
+  "name": "quote",
+  "version": "1.0.46",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/quote/quote-1.0.46.crate",
+  "file": "quote-1.0.46.crate",
+  "sha256": "dfbc457d0c7a0759a614551b11a6409e5951f6c7537be1f1b7682b9ae9230368"
+ },
+ {
+  "name": "rustversion",
+  "version": "1.0.23",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/rustversion/rustversion-1.0.23.crate",
+  "file": "rustversion-1.0.23.crate",
+  "sha256": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+ },
+ {
+  "name": "shlex",
+  "version": "2.0.1",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/shlex/shlex-2.0.1.crate",
+  "file": "shlex-2.0.1.crate",
+  "sha256": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+ },
+ {
+  "name": "strsim",
+  "version": "0.11.1",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/strsim/strsim-0.11.1.crate",
+  "file": "strsim-0.11.1.crate",
+  "sha256": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+ },
+ {
+  "name": "syn",
+  "version": "2.0.119",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/syn/syn-2.0.119.crate",
+  "file": "syn-2.0.119.crate",
+  "sha256": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+ },
+ {
+  "name": "target-lexicon",
+  "version": "0.13.5",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.5.crate",
+  "file": "target-lexicon-0.13.5.crate",
+  "sha256": "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
+ },
+ {
+  "name": "thiserror",
+  "version": "2.0.18",
+  "license": "MIT OR Apache-2.0",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/thiserror/thiserror-2.0.18.crate",
+  "file": "thiserror-2.0.18.crate",
+  "sha256": "4288b5bcbc7920c07a1149a35cf9590a2aa808e0bc1eafaade0b80947865fbc4",
+  "text": "thiserror-2.0.18"
+ },
+ {
+  "name": "thiserror-impl",
+  "version": "2.0.18",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.18.crate",
+  "file": "thiserror-impl-2.0.18.crate",
+  "sha256": "ebc4ee7f67670e9b64d05fa4253e753e016c6c95ff35b89b7941d6b856dec1d5"
+ },
+ {
+  "name": "unicode-ident",
+  "version": "1.0.24",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.24.crate",
+  "file": "unicode-ident-1.0.24.crate",
+  "sha256": "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
+ },
+ {
+  "name": "zerocopy",
+  "version": "0.8.54",
+  "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+  "used_by": "pillow-jxl-plugin",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/zerocopy/zerocopy-0.8.54.crate",
+  "file": "zerocopy-0.8.54.crate",
+  "sha256": "b7cbbc0a705a0fd05cc3676525980d2bf5a9bc4adac6d6475209a7887cf59d19",
+  "text": "zerocopy-0.8.54"
+ },
+ {
+  "name": "zerocopy-derive",
+  "version": "0.8.54",
+  "license": "",
+  "used_by": "",
+  "dlls": [],
+  "url": "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.54.crate",
+  "file": "zerocopy-derive-0.8.54.crate",
+  "sha256": "e2e817b7b52d0c7358d3246da9d69935ebb18116b2b102b4230dac079b4862f5"
+ },
+ {
+  "license": "MIT AND BSD-3-Clause",
+  "used_by": "av, pillow_heif, pillow-jxl-plugin",
+  "dlls": [
+   "av.libs/libwinpthread-*.dll",
+   "libwinpthread-*.dll",
+   "pillow_jxl_plugin.libs/libwinpthread-*.dll"
+  ],
+  "url": "https://www.mingw-w64.org/",
+  "file": "",
+  "sha256": "",
+  "text": "winpthreads",
+  "name": "winpthreads (mingw-w64)",
+  "version": "14.0"
+ },
+ {
+  "license": "PSF-2.0 (OpenSSL, SQLite, Tcl/Tk 등 포함)",
+  "used_by": "망고뷰",
+  "dlls": [
+   "python3*.dll",
+   "libcrypto-3.dll",
+   "libssl-3.dll",
+   "libffi-8.dll",
+   "sqlite3.dll",
+   "tcl86t.dll",
+   "tk86t.dll",
+   "zlib1.dll"
+  ],
+  "url": "https://www.python.org/downloads/source/",
+  "file": "",
+  "sha256": "",
+  "text": "python-3.13.2",
+  "name": "Python",
+  "version": "3.13.2"
+ },
+ {
+  "license": "Microsoft 재배포 조건",
+  "used_by": "Python, numpy, rawpy",
+  "dlls": [
+   "msvcp140*.dll",
+   "vcruntime140*.dll",
+   "ucrtbase.dll",
+   "api-ms-win-*.dll",
+   "rawpy/vcomp140.dll",
+   "numpy.libs/msvcp140-*.dll"
+  ],
+  "url": "https://learn.microsoft.com/visualstudio/releases/2022/redistribution",
+  "file": "",
+  "sha256": "",
+  "text": "microsoft-runtime",
+  "name": "Microsoft 런타임",
+  "version": "14"
+ },
+ {
+  "license": "",
+  "used_by": "",
+  "dlls": [
+   "numpy.libs/libscipy_openblas*.dll",
+   "onnxruntime/capi/*.dll",
+   "rawpy/raw_r.dll"
+  ],
+  "url": "",
+  "file": "",
+  "sha256": "",
+  "text": "",
+  "name": "numpy, onnxruntime, rawpy의 DLL",
+  "version": ""
+ }
+]

@@ -1,0 +1,19 @@
+# 이미지 데이터 / 빌드 산출물 / 로그
+_carve/
+*.zip
+*.exe
+*.tmp
+__pycache__/
+build/
+cublas/
+_internal/
+# build.py가 교체하는 동안 잠깐 두는 것
+_internal.*/
+*.exe.*
+_libs/
+# 배포할 때 받는 부품들의 소스 (notices.py)
+_parts/
+dist/
+viewer_debug.log
+# git 이전의 수동 백업본 (이력에 커밋되어 있음)
+*.before_*
