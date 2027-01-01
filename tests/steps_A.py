@@ -54,5 +54,8 @@ def steps(a):
     for m in('recent_menu','more_menu'):
         x=getattr(a,m,None); 
         if x is not None: note(m,[z[0] if m=='more_menu' else 0 for z in menu(x)])
+    if hasattr(a,'show_about'):
+        a.show_about(); yield 300; w=a._about.win; a.show_about(); yield 100; note('정보 창',[w is a._about.win,w.title(),[x.cget('text') for x in w.winfo_children() if x.cget('text')]])
+        w.event_generate('<Escape>'); yield 100; note('정보 창 닫음',a._about is None)
     if hasattr(a,'rescan_ask'): a.rescan_ask(); yield from opened(a,0); note('다시 스캔',[asked[-1][:2],len(a.records)])
     a.refresh(); yield from opened(a,0); note('새로고침',st(a)[:2]); a.show_recent_picker(''); yield 500; 

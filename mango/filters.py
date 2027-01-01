@@ -11,11 +11,11 @@ from .util import nat_key
 
 # ---------------------------------------------------------------- 정렬
 
-SORT_LABELS = ("폴더(배우명)", "파일명", "촬영일(EXIF)", "수정일", "파일크기", "해상도", "형식(확장자)")
+SORT_LABELS = ("폴더", "파일명", "촬영일(EXIF)", "수정일", "파일크기", "해상도", "형식(확장자)")
 
 
 def _sort_key_fn(label: str):
-    if label == "폴더(배우명)":
+    if label == "폴더":
         return lambda r: (nat_key(r.folder), nat_key(r.fname))
     if label == "파일명":
         return lambda r: (nat_key(r.fname), nat_key(r.folder))

@@ -204,6 +204,7 @@ class ToolbarMixin:
         opt.add_command(label="캐시 비우기…", command=self.clear_cache)
         mm.add_cascade(label="설정", menu=opt)
         mm.add_command(label="PC 진단 · 최적 설정…", command=self.show_doctor)
+        mm.add_command(label="망고뷰 정보…", command=self.show_about)
 
         def _show_more():
             w = self.more_btn

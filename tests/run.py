@@ -125,6 +125,7 @@ def compare(K, parts):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")     # 콘솔(cp949)에 없는 글자(©)에서 멈추지 않게
     ap = argparse.ArgumentParser(description="예전 커밋과 지금 코드를 비교")
     ap.add_argument("parts", nargs="?", default="ABCDE", help="돌릴 부분 (기본 ABCDE)")
     ap.add_argument("--base", default="HEAD", help="비교할 커밋 (기본 HEAD)")

@@ -143,6 +143,7 @@ class App(ToolbarMixin, OpenMixin, PreviewMixin, VideoMixin, SubsMixin, CuesMixi
         self._full = WinFull(root) if sys.platform == "win32" else None
         self.dup = {}              # 중복 찾기 결과: name -> (묶음 번호, 순위)
         self._doctor = None        # PC 진단 창
+        self._about = None         # 망고뷰 정보 창
         self._dialog = None        # 대사 검색 창
         self.sub_jobs = {}         # 이 목록에서 자막을 만들거나 기다리는 것 (SubBatch.states)
         self._batch = None         # 자막을 만드는 중이거나 막 끝난 SubBatch

@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 from . import mvremote, translate
-from .dialogs import CacheWindow, DialogWindow, DoctorWindow, LlmAddrDialog
+from .dialogs import AboutWindow, CacheWindow, DialogWindow, DoctorWindow, LlmAddrDialog
 from .formats import is_video, SUB_EXTS
 from .speech import (
     CublasFetch, find_cublas, gpu_info, SPEECH, speech_available, SPEECH_LANGS, SPEECH_MODEL,
@@ -168,6 +168,13 @@ class SubsMixin:
             self._pv_toast(msg, 4000)
         if self._doctor is not None:
             self._doctor.fetched(f)
+
+    def show_about(self):
+        if self._about is not None:
+            self._about.win.lift()
+            self._about.win.focus_force()
+        else:
+            self._about = AboutWindow(self)
 
     def show_doctor(self):
         if self._doctor is not None:

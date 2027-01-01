@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PC 진단, 이름 겹침, 번역 서버 주소, 캐시, 대사 검색 창."""
+"""망고뷰 정보, PC 진단, 이름 겹침, 번역 서버 주소, 캐시, 대사 검색 창."""
 from __future__ import annotations
 
 import os
@@ -9,6 +9,8 @@ from datetime import datetime
 
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+
+from PIL import ImageTk
 
 from . import config, translate
 from .config import (
@@ -26,6 +28,50 @@ from .translate import addr_text, LLM_DEFAULT, parse_addr, save_llm_addr
 from .tune import ModelTask, Tuner
 from .util import fmt_bytes, fmt_dur, nat_key
 from .widgets import _font, fit_text, FlatButton
+from .window import mango_icon
+
+
+class AboutWindow:
+    """망고뷰 정보 창: 버전, 저작권, 라이선스, 소스 주소."""
+
+    def __init__(self, app):
+        self.app = app
+        win = self.win = tk.Toplevel(app.root)
+        win.title("망고뷰 정보")
+        win.configure(bg=L_BG)
+        win.transient(app.root)
+        win.resizable(False, False)
+        self.icon = ImageTk.PhotoImage(mango_icon(72), master=win)
+        tk.Label(win, image=self.icon, bg=L_BG).pack(pady=(24, 8))
+
+        def line(text, size=9, fg=L_DIM, pady=0, weight="normal"):
+            tk.Label(win, text=text, bg=L_BG, fg=fg, font=_font(size, weight)).pack(
+                padx=36, pady=pady)
+
+        line("망고뷰", 16, L_FG, weight="bold")
+        line("버전 " + config.VERSION, 10, L_FG, (2, 12))
+        line("큰 zip과 폴더의 사진과 동영상을 풀지 않고 바로 보는 뷰어", fg=L_FG, pady=(0, 12))
+        line(config.COPYRIGHT)
+        line("GPL-3.0 라이선스 · 어떤 보증도 없습니다")
+        src = tk.Label(win, text=config.SOURCE_URL.split("//")[1], bg=L_BG, fg=ACC_DARK,
+                       font=_font(9), cursor="hand2")
+        src.pack(pady=(2, 16))
+        src.bind("<Button-1>", lambda e: webbrowser.open(config.SOURCE_URL))
+        FlatButton(win, "닫기", self.close, bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER,
+                   padx=18, pady=5).pack(pady=(0, 20))
+        for k in ("<Escape>", "<Return>"):
+            win.bind(k, lambda e: self.close())
+        win.protocol("WM_DELETE_WINDOW", self.close)
+        win.update_idletasks()
+        r = app.root
+        win.geometry("+%d+%d" % (
+            max(0, r.winfo_rootx() + (r.winfo_width() - win.winfo_reqwidth()) // 2),
+            max(0, r.winfo_rooty() + (r.winfo_height() - win.winfo_reqheight()) // 3)))
+        win.focus_set()
+
+    def close(self):
+        self.app._about = None
+        self.win.destroy()
 
 
 class DoctorWindow:
