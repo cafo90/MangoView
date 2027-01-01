@@ -16,7 +16,7 @@ from .theme import (
     ACC, ACC_DARK, ACC_HOVER, DANGER_L, HDR, HDR_BTN, HDR_BTN_HL, HDR_DIM, HDR_FG, HDR_LINE, L_BG,
     L_BORDER, L_CARD, L_DIM, L_DIM2, L_FG, L_HOVER, L_PANEL)
 from .util import nat_key, trunc
-from .widgets import _font, FlatButton, FlatSlider, rrect
+from .widgets import _font, dp, FlatButton, FlatCheck, FlatSlider, rrect
 from .window import mango_icon
 
 
@@ -33,8 +33,8 @@ class ToolbarMixin:
             pass
         style.configure("TCombobox", fieldbackground=L_CARD, background=L_CARD,
                         foreground=L_FG, arrowcolor=L_DIM, bordercolor=L_BORDER,
-                        lightcolor=L_CARD, darkcolor=L_CARD, padding=(6, 4),
-                        arrowsize=13)
+                        lightcolor=L_CARD, darkcolor=L_CARD, padding=dp(6, 4),
+                        arrowsize=dp(13))
         style.map("TCombobox", fieldbackground=[("readonly", L_CARD)],
                   foreground=[("readonly", L_FG)],
                   bordercolor=[("focus", ACC), ("hover", L_DIM2)],
@@ -46,7 +46,7 @@ class ToolbarMixin:
         self.root.option_add("*TCombobox*Listbox.selectBackground", ACC)
         self.root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
         self.root.option_add("*TCombobox*Listbox.relief", "flat")
-        style.configure("Thin.Horizontal.TProgressbar", thickness=6,
+        style.configure("Thin.Horizontal.TProgressbar", thickness=dp(6),
                         background=ACC, troughcolor=L_BORDER,
                         bordercolor=L_PANEL, lightcolor=ACC, darkcolor=ACC)
         style.configure("TProgressbar", background=ACC, troughcolor=L_BORDER,
@@ -69,11 +69,12 @@ class ToolbarMixin:
 
     @staticmethod
     def _grid_icon(parent, dense, bg=L_PANEL):
-        ic = tk.Canvas(parent, width=18, height=18, bg=bg,
+        z = dp(18)
+        ic = tk.Canvas(parent, width=z, height=z, bg=bg,
                        highlightthickness=0, cursor="hand2")
         n = 3 if dense else 2
-        gap = 2
-        cell = (18.0 - gap * (n - 1)) / n
+        gap = dp(2)
+        cell = (z - gap * (n - 1)) / n
         for i in range(n):
             for j in range(n):
                 x = i * (cell + gap)
@@ -134,14 +135,14 @@ class ToolbarMixin:
         # ---- 1줄: 다크 헤더 (로고, zip 전환, 검색, 개수 | 열기, ⋯)
         hdr = tk.Frame(top, bg=HDR)
         hdr.pack(fill="x")
-        logo = tk.Canvas(hdr, width=22, height=22, bg=HDR, highlightthickness=0)
-        self._logo = ImageTk.PhotoImage(mango_icon(22, tile=False))
+        logo = tk.Canvas(hdr, width=dp(22), height=dp(22), bg=HDR, highlightthickness=0)
+        self._logo = ImageTk.PhotoImage(mango_icon(dp(22), tile=False))
         logo.create_image(0, 0, image=self._logo, anchor="nw")
-        logo.pack(side="left", padx=(18, 8), pady=13)
+        logo.pack(side="left", padx=dp(18, 8), pady=dp(13))
 
         self.up_btn = FlatButton(hdr, "↑ 상위 폴더", self.go_up, bg=HDR, fg=HDR_FG,
                                  hover=HDR_BTN_HL, padx=8, pady=5)
-        self.up_btn.pack(side="left", padx=(0, 4))
+        self.up_btn.pack(side="left", padx=dp(0, 4))
 
         # 최근/즐겨찾기 메뉴 (zip 이름 버튼에서 열림)
         self.recent_menu = tk.Menu(self.root, tearoff=0, font=_font(9))
@@ -200,6 +201,7 @@ class ToolbarMixin:
                             command=self._gpu_apply)
         opt.add_command(label="장면 저장 폴더…", command=self._shot_folder)
         opt.add_separator()
+        opt.add_command(label="파일 연결… (더블클릭으로 열기)", command=self.show_assoc)
         opt.add_command(label="캐시 설정… (크기 · 위치)", command=self.show_cache)
         opt.add_command(label="캐시 비우기…", command=self.clear_cache)
         mm.add_cascade(label="설정", menu=opt)
@@ -214,10 +216,10 @@ class ToolbarMixin:
         self.more_btn = FlatButton(hdr, "⋯", _show_more, bg=HDR, fg=HDR_DIM,
                                    hover=HDR_BTN_HL, hover_fg=HDR_FG,
                                    font=_font(12, "bold"), padx=10, pady=0)
-        self.more_btn.pack(side="right", padx=(0, 10))
+        self.more_btn.pack(side="right", padx=dp(0, 10))
         self.open_btn = FlatButton(hdr, "열기  ▾", self._open_menu, bg=ACC, fg="#ffffff",
                                    hover=ACC_HOVER, font=_font(9, "bold"), padx=16, pady=5)
-        self.open_btn.pack(side="right", padx=(6, 6))
+        self.open_btn.pack(side="right", padx=dp(6, 6))
 
         self.recent_btn = FlatButton(
             hdr, APP_NAME + "  ▾", _show_recent_menu, bg=HDR, fg=HDR_FG,
@@ -226,13 +228,13 @@ class ToolbarMixin:
         self.fav_btn = FlatButton(hdr, "☆", lambda: self.toggle_favorite(),
                                   bg=HDR, fg=HDR_DIM, hover=HDR_BTN_HL,
                                   hover_fg=ACC, font=_font(12), padx=6, pady=1)
-        self.fav_btn.pack(side="left", padx=(2, 12))
+        self.fav_btn.pack(side="left", padx=dp(2, 12))
         self.count_label = tk.Label(hdr, text="", bg=HDR, fg=HDR_FG,
                                     font=_font(9, "bold"))
         self.count_label.pack(side="left")
         self.fcount_label = tk.Label(hdr, text="", bg=HDR, fg=HDR_DIM,
                                      font=_font(9))
-        self.fcount_label.pack(side="left", padx=(6, 0))
+        self.fcount_label.pack(side="left", padx=dp(6, 0))
         self.names_lbl = tk.Label(hdr, text="", bg=HDR, fg=HDR_DIM, font=_font(9))
 
         # ---- 2줄: 밝은 필터 바 (검색 | 정렬·방향 | 폴더 ……… 썸네일 크기)
@@ -245,27 +247,27 @@ class ToolbarMixin:
         db = self.dup_bar = tk.Frame(top, bg="#fbe9e2")
         self.dup_lbl = tk.Label(db, text="", bg="#fbe9e2", fg=ACC_DARK,
                                 font=_font(9, "bold"))
-        self.dup_lbl.pack(side="left", padx=(18, 12), pady=7)
+        self.dup_lbl.pack(side="left", padx=dp(18, 12), pady=dp(7))
         FlatButton(db, "사본 모두 선택", self.dup_select, bg=L_CARD, fg=L_FG,
                    hover=L_HOVER, border=L_BORDER, padx=10, pady=2).pack(side="left")
-        tk.Label(db, text="'추천'은 묶음에서 해상도와 파일 크기가 가장 큰 것입니다",
-                 bg="#fbe9e2", fg=L_DIM, font=_font(8)).pack(side="left", padx=12)
         FlatButton(db, "✕  전체 목록으로", self.dup_close, bg="#fbe9e2", fg=L_FG,
-                   hover=L_HOVER, padx=10, pady=2).pack(side="right", padx=(0, 14))
+                   hover=L_HOVER, padx=10, pady=2).pack(side="right", padx=dp(0, 14))
+        tk.Label(db, text="'추천'은 묶음에서 해상도와 파일 크기가 가장 큰 것입니다",
+                 bg="#fbe9e2", fg=L_DIM, font=_font(8), anchor="w").pack(side="left", padx=dp(12))
 
         # ---- 자막 한꺼번에 만들기 진행 줄 (하는 동안만 표시)
         bb = self.batch_bar = tk.Frame(top, bg="#e6ecdf")
-        track = tk.Frame(bb, bg="#cfd9c4", height=4)
+        track = tk.Frame(bb, bg="#cfd9c4", height=dp(4))
         track.pack(side="bottom", fill="x")
         self.batch_fill = tk.Frame(track, bg="#6f9a4d")
         self.batch_btn = FlatButton(bb, "중지", self._batch_btn, bg=L_CARD, fg=L_FG,
                                     hover=L_HOVER, border=L_BORDER, padx=12, pady=2)
-        self.batch_btn.pack(side="right", padx=(6, 18), pady=5)
+        self.batch_btn.pack(side="right", padx=dp(6, 18), pady=dp(5))
         self.batch_res = FlatButton(bb, "결과 보기", self._batch_results, bg=L_CARD, fg=L_FG,
                                     hover=L_HOVER, border=L_BORDER, padx=12, pady=2)
         self.batch_lbl = tk.Label(bb, text="", bg="#e6ecdf", fg="#3f5a2c", anchor="w",
                                   font=_font(9, "bold"))
-        self.batch_lbl.pack(side="left", fill="x", expand=True, padx=(18, 12), pady=7)
+        self.batch_lbl.pack(side="left", fill="x", expand=True, padx=dp(18, 12), pady=dp(7))
 
         def lbl(text):
             return tk.Label(bar, text=text, bg=L_PANEL, fg=L_DIM, font=_font(9))
@@ -277,15 +279,16 @@ class ToolbarMixin:
                         highlightbackground=S_LINE, highlightcolor=S_LINE)
         # 장수 표시 앞에 둔다: 뒤에 두면 검색 결과로 장수 글자 폭이 바뀔 때마다 칸이 밀려
         # 한글 조합 창이 엉뚱한 자리에 남는다
-        sbox.pack(side="left", padx=(12, 18), pady=9, before=self.count_label)
-        mg = tk.Canvas(sbox, width=16, height=16, bg=S_BG, highlightthickness=0)
-        mg.create_oval(2, 2, 11, 11, outline=HDR_DIM, width=1.6)
-        mg.create_line(10, 10, 14, 14, fill=HDR_DIM, width=2, capstyle="round")
-        mg.pack(side="left", padx=(9, 4))
+        sbox.pack(side="left", padx=dp(12, 18), pady=dp(9), before=self.count_label)
+        mg = tk.Canvas(sbox, width=dp(16), height=dp(16), bg=S_BG, highlightthickness=0)
+        mg.create_oval(2, 2, 11, 11, outline=HDR_DIM, width=dp(16) / 10)
+        mg.create_line(10, 10, 14, 14, fill=HDR_DIM, width=dp(2), capstyle="round")
+        mg.scale("all", 0, 0, dp(16) / 16, dp(16) / 16)
+        mg.pack(side="left", padx=dp(9, 4))
         se = tk.Entry(sbox, textvariable=self.search_var, width=34,
                       bg=S_BG, fg=HDR_FG, insertbackground=HDR_FG, relief="flat",
                       bd=0, highlightthickness=0, font=_font(9))
-        se.pack(side="left", ipady=5)
+        se.pack(side="left", ipady=dp(5))
         self.search_entry = se
         ph = tk.Label(sbox, text="파일명·제목·폴더 검색 (한글 번역도)", bg=S_BG,
                       fg=HDR_DIM, font=_font(9), cursor="xterm")
@@ -323,13 +326,14 @@ class ToolbarMixin:
         se.bind("<Escape>", lambda e: (self.search_var.set(""),
                                        self.apply_sort(),
                                        self.grid.canvas.focus_set()))
-        tk.Frame(sbox, width=8, bg=S_BG).pack(side="right")
+        tk.Frame(sbox, width=dp(8), bg=S_BG).pack(side="right")
         self.root.after(50, _sync_search)
-        tk.Frame(bar, bg=L_PANEL, width=18, height=44).pack(side="left")
+        tk.Frame(bar, bg=L_PANEL, width=dp(18), height=dp(44)).pack(side="left")
         self.filter_row = bar
+        self._narrow = False       # _bar_fit
 
         # 정렬 + 방향
-        lbl("정렬").pack(side="left", padx=(0, 6))
+        lbl("정렬").pack(side="left", padx=dp(0, 6))
         saved = _load_json(STATE_FILE, {}).get("sort")     # 지난번 정렬 기준
         saved = saved if isinstance(saved, dict) else {}
         self.sort_var = tk.StringVar(value=saved.get("by") if saved.get("by")
@@ -353,11 +357,11 @@ class ToolbarMixin:
             self._save_state()
         self.rev_btn = FlatButton(bar, "", _toggle_rev, bg=L_PANEL, fg=L_FG,
                                   hover=L_HOVER, padx=10, pady=4)
-        self.rev_btn.pack(side="left", padx=(4, 12))
+        self.rev_btn.pack(side="left", padx=dp(4, 12))
         self._sync_rev()
 
         # 폴더
-        lbl("폴더").pack(side="left", padx=(0, 6))
+        lbl("폴더").pack(side="left", padx=dp(0, 6))
         self.folder_var = tk.StringVar(value="전체 폴더")
         self.folder_cb = ttk.Combobox(bar, textvariable=self.folder_var,
                                       values=["전체 폴더"], state="readonly",
@@ -365,19 +369,17 @@ class ToolbarMixin:
         self.folder_cb.pack(side="left")
         self.folder_cb.bind("<<ComboboxSelected>>", lambda e: self._folder_pick())
         self.folder_cb.configure(postcommand=self._refresh_folders)
-        self.deep_cb = tk.Checkbutton(
-            bar, text="하위 폴더 포함", variable=self._deep_var, command=self._deep_toggle,
-            bg=L_PANEL, fg=L_FG, activebackground=L_PANEL, activeforeground=L_FG,
-            disabledforeground=L_DIM2, selectcolor=L_CARD, font=_font(9), bd=0,
-            highlightthickness=0, takefocus=0, cursor="hand2")
-        self.deep_cb.pack(side="left", padx=(8, 0))
+        self.deep_cb = FlatCheck(
+            bar, "하위 폴더 포함", self._deep_var, bg=L_PANEL, command=self._deep_toggle,
+            takefocus=0)
+        self.deep_cb.pack(side="left", padx=dp(8, 0))
         self.flt_btn = FlatButton(bar, "필터  ▾", self._flt_toggle, bg=L_PANEL, fg=L_FG,
                                   hover=L_HOVER, padx=10, pady=4)
-        self.flt_btn.pack(side="left", padx=(8, 0))
+        self.flt_btn.pack(side="left", padx=dp(8, 0))
 
         # 썸네일 크기 (오른쪽 끝: 작게 ▦ —●— ▣ 크게)
         big = self._grid_icon(bar, False)
-        big.pack(side="right", padx=(4, 18))
+        big.pack(side="right", padx=dp(4, 18))
         big.bind("<Button-1>", lambda e: self._dens_step(40))
         self.dens_scale = FlatSlider(bar, from_=140, to=640,
                                      value=self.thumb_size, length=100,
@@ -385,8 +387,10 @@ class ToolbarMixin:
                                      on_release=self._dens_apply)
         self.dens_scale.pack(side="right")
         small = self._grid_icon(bar, True)
-        small.pack(side="right", padx=(8, 4))
+        small.pack(side="right", padx=dp(8, 4))
         small.bind("<Button-1>", lambda e: self._dens_step(-40))
+
+        bar.bind("<Configure>", lambda e: self._bar_fit(e.width < dp(900)))
 
         self.root.bind("<Control-f>", lambda e: self.preview or (se.focus_set(),
                                                  se.select_range(0, "end")))
@@ -397,6 +401,14 @@ class ToolbarMixin:
             self.root.bind(seq, lambda e: self.refresh())
         for seq in ("<Control-Shift-O>", "<Control-Shift-o>"):
             self.root.bind(seq, lambda e: self.pick_folder())
+
+    def _bar_fit(self, narrow):
+        """배율에 비해 창이 좁으면 검색 칸과 선택 상자를 줄여 오른쪽 끝까지 보이게 한다."""
+        if narrow != self._narrow:
+            self._narrow = narrow
+            self.search_entry.configure(width=20 if narrow else 34)
+            self.sort_cb.configure(width=8 if narrow else 13)
+            self.folder_cb.configure(width=10 if narrow else 15)
 
     def _open_menu(self):
         w, m = self.open_btn, tk.Menu(self.root, tearoff=0, font=_font(9))
@@ -428,11 +440,14 @@ class ToolbarMixin:
             v = self._flt_vars[key] = tk.StringVar(value=values[0])
             cb = ttk.Combobox(fb, textvariable=v, values=values, state="readonly",
                               width=width, font=_font(9))
-            cb.pack(side="left", padx=(0, 8), pady=(0, 9))
+            cb.pack(side="left", padx=dp(0, 8), pady=dp(0, 9))
             cb.bind("<<ComboboxSelected>>", lambda e: self._flt_apply())
             return cb
 
-        tk.Frame(fb, bg=L_PANEL, width=18).pack(side="left")
+        FlatButton(fb, "초기화", lambda: (self._flt_reset(), self.apply_sort()),
+                   bg=L_PANEL, fg=L_FG, hover=L_HOVER, padx=10, pady=3).pack(
+                       side="right", padx=dp(6, 14), pady=dp(0, 9))
+        tk.Frame(fb, bg=L_PANEL, width=dp(18)).pack(side="left")
         combo("kind", [x[0] for x in FLT_KIND], 12)
         combo("px", [x[0] for x in FLT_PX], 10)
         combo("dur", [x[0] for x in FLT_DUR], 10)
@@ -440,27 +455,24 @@ class ToolbarMixin:
         cam.configure(postcommand=lambda: cam.configure(values=[FLT_CAM] + sorted(
             {camera_of(r) for r in self.records} - {""}, key=nat_key)))
         tk.Label(fb, text="날짜", bg=L_PANEL, fg=L_DIM, font=_font(9)).pack(
-            side="left", padx=(4, 6), pady=(0, 9))
+            side="left", padx=dp(4, 6), pady=dp(0, 9))
         self._flt_days = {}
         for key in ("d0", "d1"):
             if key == "d1":
                 tk.Label(fb, text="~", bg=L_PANEL, fg=L_DIM, font=_font(9)).pack(
-                    side="left", padx=5, pady=(0, 9))
+                    side="left", padx=dp(5), pady=dp(0, 9))
             v = self._flt_vars[key] = tk.StringVar()
             e = self._flt_days[key] = tk.Entry(
                 fb, textvariable=v, width=11, bg=L_CARD, fg=L_FG, relief="flat", bd=0,
                 insertbackground=L_FG, highlightthickness=1, font=_font(9),
                 highlightbackground=L_BORDER, highlightcolor=ACC)
-            e.pack(side="left", ipady=4, pady=(0, 9))
+            e.pack(side="left", ipady=dp(4), pady=dp(0, 9))
             e.bind("<Return>", lambda _e: self._flt_apply())
             e.bind("<KeyRelease>", self._flt_debounce)
             e.bind("<Escape>", lambda _e, v=v: (v.set(""), self._flt_apply(),
                                                 self.grid.canvas.focus_set()))
         tk.Label(fb, text="예: 2024-05", bg=L_PANEL, fg=L_DIM2, font=_font(8)).pack(
-            side="left", padx=(6, 0), pady=(0, 9))
-        FlatButton(fb, "초기화", lambda: (self._flt_reset(), self.apply_sort()),
-                   bg=L_PANEL, fg=L_FG, hover=L_HOVER, padx=10, pady=3).pack(
-                       side="right", padx=(6, 14), pady=(0, 9))
+            side="left", padx=dp(6, 0), pady=dp(0, 9))
         self._flt_deb = None
 
     def _flt_toggle(self):
@@ -537,7 +549,7 @@ class ToolbarMixin:
                 "이어서 스캔" if self._scan_left and not self._loading else "")
         if text:
             self.scan_btn.configure(text=text)
-            self.scan_btn.pack(side="left", padx=(10, 0), before=self.status_lbl)
+            self.scan_btn.pack(side="left", padx=dp(10, 0), before=self.status_lbl)
 
     def _scan_btn_click(self):
         if self._scanning:
@@ -575,7 +587,7 @@ class ToolbarMixin:
         try:
             if self._warming or is_source(self.zip_path):
                 if not self.fav_btn.winfo_manager():
-                    self.fav_btn.pack(side="left", padx=(2, 12),
+                    self.fav_btn.pack(side="left", padx=dp(2, 12),
                                       after=self.recent_btn)
             else:
                 self.fav_btn.pack_forget()
@@ -591,28 +603,28 @@ class ToolbarMixin:
         tk.Frame(bottom, bg=L_BORDER, height=1).pack(fill="x", side="top")
         inner = tk.Frame(bottom, bg=L_PANEL)
         inner.pack(fill="x")
-        self.prog = ttk.Progressbar(inner, mode="determinate", length=160,
+        self.prog = ttk.Progressbar(inner, mode="determinate", length=dp(160),
                                     style="Thin.Horizontal.TProgressbar")
         self._prog_shown = False
         self.status_var = tk.StringVar(value="준비")
         self.hint_lbl = tk.Label(
             inner, text="더블클릭·Enter  크게 보기     Ctrl/Shift+클릭  여러 장 선택     끌기  파일 이동",
             bg=L_PANEL, fg=L_DIM2, font=_font(8))
-        self.hint_lbl.pack(side="right", padx=(8, 18))
+        self.hint_lbl.pack(side="right", padx=dp(8, 18))
         # 선택 칩 (선택이 있을 때만 표시)
         self.sel_box = tk.Frame(inner, bg=L_PANEL)
         self.sel_label = tk.Label(self.sel_box, text="", bg=L_PANEL,
                                   fg=ACC_DARK, font=_font(9, "bold"))
-        self.sel_label.pack(side="left", padx=(0, 8))
+        self.sel_label.pack(side="left", padx=dp(0, 8))
         FlatButton(self.sel_box, "선택 해제", self.grid.clear_sel, bg=L_PANEL,
                    fg=L_FG, hover=L_HOVER, padx=10, pady=2,
-                   ).pack(side="left", padx=2)
+                   ).pack(side="left", padx=dp(2))
         FlatButton(self.sel_box, "내보내기", self.export_recs, bg=L_PANEL,
                    fg=L_FG, hover=L_HOVER, padx=10, pady=2,
-                   ).pack(side="left", padx=2)
+                   ).pack(side="left", padx=dp(2))
         FlatButton(self.sel_box, "삭제", self.delete_selected, bg=L_PANEL,
                    fg=DANGER_L, hover="#f6dcd5", padx=10, pady=2,
-                   ).pack(side="left", padx=2)
+                   ).pack(side="left", padx=dp(2))
         self.scan_btn = FlatButton(inner, "중지", self._scan_btn_click, bg=L_CARD,
                                    fg=L_FG, hover=L_HOVER, border=L_BORDER,
                                    font=_font(8), padx=10, pady=1)
@@ -620,19 +632,19 @@ class ToolbarMixin:
                                    bg=L_PANEL, fg=L_DIM, anchor="w",
                                    font=_font(9))
         self.status_lbl.pack(side="left", fill="x", expand=True,
-                             padx=(18, 8), pady=6)
+                             padx=dp(18, 8), pady=dp(6))
 
     def _prog_on(self):
         if not self._prog_shown:
             self._prog_shown = True
-            self.prog.pack(side="left", padx=(18, 0), before=self.status_lbl)
-            self.status_lbl.pack_configure(padx=(10, 8))
+            self.prog.pack(side="left", padx=dp(18, 0), before=self.status_lbl)
+            self.status_lbl.pack_configure(padx=dp(10, 8))
 
     def _prog_off(self):
         if self._prog_shown:
             self._prog_shown = False
             self.prog.pack_forget()
-            self.status_lbl.pack_configure(padx=(18, 8))
+            self.status_lbl.pack_configure(padx=dp(18, 8))
         try:
             self.prog.configure(value=0)
         except Exception:

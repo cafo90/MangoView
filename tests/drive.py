@@ -5,7 +5,7 @@ import sys,os,json,shutil,threading,time,traceback,collections
 S=os.path.dirname(os.path.abspath(__file__)); D=os.path.abspath(sys.argv[1]); part=sys.argv[2]
 W=os.path.abspath(sys.argv[3]); K=os.path.abspath(sys.argv[4])      # K: data와 model이 있는 곳
 shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'/la/MangoView')
-os.environ.update(LOCALAPPDATA=W+'\\la',IV_DBG='1'); out=open(W+'/out.txt','w',encoding='utf-8'); sys.stdout=sys.stderr=out
+os.environ.update(LOCALAPPDATA=W+'\\la',IV_DBG='1',IV_ASSOC='Software\\MangoViewTest\\%d'%os.getpid()); out=open(W+'/out.txt','w',encoding='utf-8'); sys.stdout=sys.stderr=out
 sys.path[:0]=[D,sys.argv[5]]
 CF=W+'/la/MangoView/'
 json.dump({'muted':True,'geom':'1200x800+20+20'},open(CF+'viewer_state.json','w'))

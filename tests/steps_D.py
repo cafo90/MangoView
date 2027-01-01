@@ -18,10 +18,10 @@ class Dav(BaseHTTPRequestHandler):
 def steps(a):
     g=a.grid; yield from opened(a,0); cv=g.canvas; T=[1000]
     def m(w,ev,x,y,**k): T[0]+=900; try_(ev,lambda:w.event_generate(ev,x=x,y=y,time=T[0],**k))
-    for x,y in((150,300),(400,300),(400,500)): m(cv,'<Motion>',x,y); yield 250; m(cv,'<Button-1>',x,y); m(cv,'<ButtonRelease-1>',x,y); yield 80
-    note('클릭 선택',[g.sel,sorted(g.sel_set)]); m(cv,'<Button-1>',150,300,state=4); m(cv,'<ButtonRelease-1>',150,300,state=4); yield 80; note('Ctrl 클릭',len(g.sel_set))
-    m(cv,'<Motion>',150,300); yield 1100; m(cv,'<MouseWheel>',150,300,delta=-120); yield 300; note('휠',round(g.view_pos()[2] if isinstance(g.view_pos(),tuple) and len(g.view_pos())>2 else 0)); m(cv,'<MouseWheel>',150,300,delta=120); yield 200
-    m(cv,'<Button-3>',150,300); yield 100; vi=[i for i,r in enumerate(g.recs) if r.fname=='영상.mp4'][0]; g.sel=vi; g.reveal_sel(); g._set_hover(vi); yield 100; g._hover_play(vi); yield 1500; g._set_hot(vi); yield 100; g.hover_stop(1.0); yield 100
+    for x,y in((150,400),(400,400),(400,500)): m(cv,'<Motion>',x,y); yield 250; m(cv,'<Button-1>',x,y); m(cv,'<ButtonRelease-1>',x,y); yield 80
+    note('클릭 선택',[g.sel,sorted(g.sel_set)]); m(cv,'<Button-1>',150,400,state=4); m(cv,'<ButtonRelease-1>',150,400,state=4); yield 80; note('Ctrl 클릭',len(g.sel_set))
+    m(cv,'<Motion>',150,400); yield 1100; m(cv,'<MouseWheel>',150,400,delta=-120); yield 300; note('휠',round(g.view_pos()[2] if isinstance(g.view_pos(),tuple) and len(g.view_pos())>2 else 0)); m(cv,'<MouseWheel>',150,400,delta=120); yield 200
+    m(cv,'<Button-3>',150,400); yield 100; vi=[i for i,r in enumerate(g.recs) if r.fname=='영상.mp4'][0]; g.sel=vi; g.reveal_sel(); g._set_hover(vi); yield 100; g._hover_play(vi); yield 1500; g._set_hot(vi); yield 100; g.hover_stop(1.0); yield 100
     a.open_preview([i for i,r in enumerate(g.recs) if r.fname=='사진 05.jpg'][0]); yield 800; pc=a.preview['canvas'] if 'canvas' in a.preview else a.preview.get('cv')
     a._pv_toggle_100(); yield 200
     for ev,x,y in(('<Motion>',300,300),('<Button-1>',300,300),('<B1-Motion>',340,360),('<ButtonRelease-1>',340,360),('<MouseWheel>',300,300)): m(pc,ev,x,y,**({'delta':120,'state':4} if 'Wheel' in ev else {})); yield 100

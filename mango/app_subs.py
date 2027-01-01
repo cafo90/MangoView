@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 from . import mvremote, translate
-from .dialogs import AboutWindow, CacheWindow, DialogWindow, DoctorWindow, LlmAddrDialog
+from .dialogs import AboutWindow, AssocWindow, CacheWindow, DialogWindow, DoctorWindow, LlmAddrDialog
 from .formats import is_video, SUB_EXTS
 from .speech import (
     CublasFetch, find_cublas, gpu_info, SPEECH, speech_available, SPEECH_LANGS, SPEECH_MODEL,
@@ -21,7 +21,7 @@ from .tinyasr import TINY
 from .translate import addr_text, needs_trans, srt_text, TRANS_MODES
 from .tune import ModelTask
 from .util import fmt_bytes, fmt_dur, left_text, safe_name, trunc
-from .widgets import _font, fit_text
+from .widgets import _font, dp, fit_text
 
 
 class SubsMixin:
@@ -199,6 +199,13 @@ class SubsMixin:
         else:
             self._cachewin = CacheWindow(self)
 
+    def show_assoc(self):
+        if self._assocwin is not None:
+            self._assocwin.win.lift()
+            self._assocwin.win.focus_force()
+        else:
+            self._assocwin = AssocWindow(self)
+
     def show_dialog(self):
         if self._dialog is not None:
             self._dialog.win.lift()
@@ -304,10 +311,10 @@ class SubsMixin:
         pv["job"].configure(text=tx)
         if tx and not pv["job"].winfo_manager():
             pv["hint"].pack_forget()
-            pv["job"].pack(side="right", padx=18)
+            pv["job"].pack(side="right", padx=dp(18))
         elif not tx:
             pv["job"].pack_forget()
-            pv["hint"].pack(side="right", padx=18)
+            pv["hint"].pack(side="right", padx=dp(18))
 
     def _batch_btn(self):
         b = self._batch
@@ -536,10 +543,10 @@ class SubsMixin:
         hear = bool(not has and pl is not None and pv["vdisp"] is not None
                     and pl.side_done and pl.has_audio)
         # 버튼들을 뺀 자리를 재생 막대와 나눈다. 버튼 폭은 화면 배율에 따라 다르므로 잰다
-        free = self.root.winfo_width() - 70 - sum(pv[k].winfo_reqwidth() for k in (
+        free = self.root.winfo_width() - dp(70) - sum(pv[k].winfo_reqwidth() for k in (
             "vplay", "vtime", "vsub", "son", "clist", "vshot", "vnote", "vmute", "vvol"))
-        room = min(420, int(free * 0.45)) // 20 * 20
-        room = room if room >= 120 else -1 if free < 100 else 0      # -1: 장면 저장도 뺀다
+        room = min(dp(420), int(free * 0.45)) // 20 * 20
+        room = room if room >= dp(120) else -1 if free < dp(100) else 0      # -1: 장면 저장도 뺀다
         st = (self._sub_info(), has, on, hear, bool(pv["sp_note"]), room,
               pv["vdisp"] is not None, self._cue_on.get())
         if st == pv.get("sub_st"):
@@ -551,20 +558,20 @@ class SubsMixin:
             son.command = self._speech_choose if hear else self._sub_toggle
             son.set_colors(bg=ACC if hear else HDR, fg="#ffffff" if hear else ACC if on else HDR_DIM,
                            hover=ACC_HOVER if hear else HDR_BTN_HL)
-            son.pack(side="left", padx=4, after=pv["vsub"])
+            son.pack(side="left", padx=dp(4), after=pv["vsub"])
         else:
             son.pack_forget()
         if has:
             pv["clist"].set_colors(bg=HDR_BTN if self._cue_on.get() else HDR,
                                    fg=ACC if self._cue_on.get() else HDR_DIM,
                                    hover=HDR_BTN_HL)
-            pv["clist"].pack(side="left", padx=(0, 4), after=son)
+            pv["clist"].pack(side="left", padx=dp(0, 4), after=son)
         else:
             pv["clist"].pack_forget()
         if room < 0:                   # 오른쪽 메뉴와 Ctrl+S로 할 수 있다
             pv["vshot"].pack_forget()
         elif not pv["vshot"].winfo_manager():
-            pv["vshot"].pack(side="right", padx=(4, 0), before=pv["sbar"])
+            pv["vshot"].pack(side="right", padx=dp(4, 0), before=pv["sbar"])
         if room <= 0:                  # 좁은 창: 자막 메뉴의 첫 줄에서 볼 수 있다
             box.pack_forget()
             return
@@ -573,7 +580,7 @@ class SubsMixin:
                               HDR_FG if has and on else HDR_DIM)
         need = pv["sinfo"].winfo_reqwidth() + 4
         box.configure(width=min(room, max(need, int(box.cget("width")))))
-        box.pack(side="left", padx=(4, 6))
+        box.pack(side="left", padx=dp(4, 6))
 
     def _sub_draw(self, force=False):
         """자막을 그린다. 글이 그대로면 아무것도 하지 않는다 (재생 중 계속 불림)."""

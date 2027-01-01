@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""망고뷰 정보, PC 진단, 이름 겹침, 번역 서버 주소, 캐시, 대사 검색 창."""
+"""망고뷰 정보, PC 진단, 이름 겹침, 번역 서버 주소, 캐시, 파일 연결, 대사 검색 창."""
 from __future__ import annotations
 
 import os
+import sys
 import threading
 import webbrowser
 from datetime import datetime
@@ -12,7 +13,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from PIL import ImageTk
 
-from . import config, translate
+from . import assoc, config, translate
 from .config import (
     _cache_cfg, _same_path, APP_DIR, CACHE_SUB, dbg, DISK_CHOICES, MEM_CHOICES, save_cache_cfg)
 from .diag import diag_text, diagnose, llm_online
@@ -27,7 +28,7 @@ from .theme import ACC, ACC_DARK, ACC_HOVER, DANGER_L, L_BG, L_BORDER, L_CARD, L
 from .translate import addr_text, LLM_DEFAULT, parse_addr, save_llm_addr
 from .tune import ModelTask, Tuner
 from .util import fmt_bytes, fmt_dur, nat_key
-from .widgets import _font, fit_text, FlatButton
+from .widgets import _font, dp, dpx, fit_text, FlatButton, FlatCheck, place_win
 from .window import mango_icon
 
 
@@ -42,11 +43,11 @@ class AboutWindow:
         win.transient(app.root)
         win.resizable(False, False)
         self.icon = ImageTk.PhotoImage(mango_icon(72), master=win)
-        tk.Label(win, image=self.icon, bg=L_BG).pack(pady=(24, 8))
+        tk.Label(win, image=self.icon, bg=L_BG).pack(pady=dp(24, 8))
 
         def line(text, size=9, fg=L_DIM, pady=0, weight="normal"):
             tk.Label(win, text=text, bg=L_BG, fg=fg, font=_font(size, weight)).pack(
-                padx=36, pady=pady)
+                padx=dp(36), pady=pady)
 
         line("망고뷰", 16, L_FG, weight="bold")
         line("버전 " + config.VERSION, 10, L_FG, (2, 12))
@@ -55,10 +56,10 @@ class AboutWindow:
         line("GPL-3.0 라이선스 · 어떤 보증도 없습니다")
         src = tk.Label(win, text=config.SOURCE_URL.split("//")[1], bg=L_BG, fg=ACC_DARK,
                        font=_font(9), cursor="hand2")
-        src.pack(pady=(2, 16))
+        src.pack(pady=dp(2, 16))
         src.bind("<Button-1>", lambda e: webbrowser.open(config.SOURCE_URL))
         FlatButton(win, "닫기", self.close, bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER,
-                   padx=18, pady=5).pack(pady=(0, 20))
+                   padx=18, pady=5).pack(pady=dp(0, 20))
         for k in ("<Escape>", "<Return>"):
             win.bind(k, lambda e: self.close())
         win.protocol("WM_DELETE_WINDOW", self.close)
@@ -93,7 +94,7 @@ class DoctorWindow:
         win.configure(bg=L_BG)
         win.transient(app.root)
         head = tk.Frame(win, bg=L_BG)
-        head.pack(fill="x", padx=22, pady=(18, 8))
+        head.pack(fill="x", padx=dp(22), pady=dp(18, 8))
         tk.Label(head, text="PC 진단 · 최적 설정", bg=L_BG, fg=L_FG, font=_font(14, "bold"),
                  anchor="w").pack(side="left")
         about = tk.Frame(head, bg=L_BG)
@@ -105,24 +106,22 @@ class DoctorWindow:
         src.pack(anchor="e")
         src.bind("<Button-1>", lambda e: webbrowser.open(config.SOURCE_URL))
         bar = tk.Frame(win, bg=L_BG)
-        bar.pack(fill="x", side="bottom", padx=22, pady=(10, 16))
+        bar.pack(fill="x", side="bottom", padx=dp(22), pady=dp(10, 16))
         self.box = tk.Frame(win, bg=L_CARD, highlightthickness=1,
                             highlightbackground=L_BORDER)
-        self.box.pack(fill="both", expand=True, padx=22)
+        self.box.pack(fill="both", expand=True, padx=dp(22))
         self.box.columnconfigure(2, weight=1)
         btn = dict(bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=14, pady=5)
         FlatButton(bar, "닫기", self.close, **btn).pack(side="right")
-        FlatButton(bar, "결과 복사", self.copy, **btn).pack(side="right", padx=8)
+        FlatButton(bar, "결과 복사", self.copy, **btn).pack(side="right", padx=dp(8))
         FlatButton(bar, "다시 검사", self.check, **btn).pack(side="right")
         self.stop_btn = FlatButton(bar, "취소", self.cancel, **btn)
         self.note = tk.Label(bar, text="", bg=L_BG, fg=ACC_DARK, font=_font(9), anchor="w")
         self.note.pack(side="left", fill="x", expand=True)
         win.bind("<Escape>", lambda e: self.close())
         win.protocol("WM_DELETE_WINDOW", self.close)
-        win.geometry("800x600+%d+%d" % (
-            max(0, app.root.winfo_rootx() + (app.root.winfo_width() - 800) // 2),
-            max(0, app.root.winfo_rooty() + (app.root.winfo_height() - 600) // 3)))
-        win.minsize(640, 480)
+        place_win(win, app.root, 800, 600, 3)
+        win.minsize(dpx(win, 640), dpx(win, 480))
         win.focus_set()
         self.check()
         self._tick()
@@ -147,15 +146,15 @@ class DoctorWindow:
         for i, (st, name, text, act) in enumerate(self.rows):
             mark, col = self.MARK[st]
             tk.Label(self.box, text=mark, fg=col, font=_font(11, "bold"), width=2, **o).grid(
-                row=i, column=0, sticky="nw", padx=(10, 0), pady=5)
+                row=i, column=0, sticky="nw", padx=dp(10, 0), pady=dp(5))
             tk.Label(self.box, text=name, fg=L_FG, font=_font(9, "bold"), **o).grid(
-                row=i, column=1, sticky="nw", padx=(2, 14), pady=7)
+                row=i, column=1, sticky="nw", padx=dp(2, 14), pady=dp(7))
             tk.Label(self.box, text=text, fg=col if st != "ok" else L_FG, font=_font(9),
-                     wraplength=460, **o).grid(row=i, column=2, sticky="nw", pady=7)
+                     wraplength=dpx(self.win, 460), **o).grid(row=i, column=2, sticky="nw", pady=dp(7))
             if not act:
                 continue
             f = tk.Frame(self.box, bg=L_CARD)      # 할 일이 여럿이면 세로로 놓는다
-            f.grid(row=i, column=3, sticky="ne", padx=12, pady=5)
+            f.grid(row=i, column=3, sticky="ne", padx=dp(12), pady=dp(5))
             for j, a in enumerate(act.split()):   # "!"로 시작하면 권하는 일
                 hot, a = a.startswith("!"), a.lstrip("!")
                 again = a == "tune" and st != "info"
@@ -224,7 +223,7 @@ class DoctorWindow:
         can = bool(t and t.stop)
         if can != bool(self.stop_btn.winfo_manager()):
             if can:
-                self.stop_btn.pack(side="right", padx=(0, 8))
+                self.stop_btn.pack(side="right", padx=dp(0, 8))
             else:
                 self.stop_btn.pack_forget()
         self._after = self.win.after(150, self._tick)
@@ -262,12 +261,12 @@ class ClashDialog:
         win.resizable(False, False)
         what = "복사" if copy else "이동"
         tk.Label(win, text="같은 이름의 파일이 %d개 있습니다" % len(clash), bg=L_BG, fg=L_FG,
-                 font=_font(14, "bold"), anchor="w").pack(fill="x", padx=22, pady=(18, 4))
+                 font=_font(14, "bold"), anchor="w").pack(fill="x", padx=dp(22), pady=dp(18, 4))
         tk.Label(win, text="%d개를 %s할 폴더: %s" % (len(paths), what, dest), bg=L_BG, fg=L_DIM,
-                 font=_font(9), justify="left", anchor="w", wraplength=560
-                 ).pack(fill="x", padx=22)
+                 font=_font(9), justify="left", anchor="w", wraplength=dpx(win, 560)
+                 ).pack(fill="x", padx=dp(22))
         box = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
-        box.pack(fill="x", padx=22, pady=(10, 6))
+        box.pack(fill="x", padx=dp(22), pady=dp(10, 6))
         self.text = tk.Text(box, bg=L_CARD, fg=L_FG, font=_font(9), relief="flat", bd=0,
                             width=80, height=min(12, 2 * len(clash) + 1), padx=10, pady=8,
                             wrap="none", cursor="arrow", takefocus=0)
@@ -280,19 +279,17 @@ class ClashDialog:
         self.text.tag_configure("same", foreground=ACC_DARK)
         self.text.tag_configure("dim", foreground=L_DIM)
         self.skip_same = tk.BooleanVar(win, True)
-        tk.Checkbutton(win, text="내용까지 같은 파일은 건너뛰기 (원본은 그대로 둡니다)",
-                       variable=self.skip_same, bg=L_BG, fg=L_FG, activebackground=L_BG,
-                       selectcolor=L_CARD, font=_font(9), anchor="w"
-                       ).pack(fill="x", padx=18)
+        FlatCheck(win, "내용까지 같은 파일은 건너뛰기 (원본은 그대로 둡니다)", self.skip_same,
+                  anchor="w").pack(fill="x", padx=dp(18))
         if any(os.path.isdir(p) for p in clash):
             tk.Label(win, text="폴더는 '덮어쓰기'를 골라도 합치지 않고 다른 이름으로 저장합니다",
-                     bg=L_BG, fg=L_DIM, font=_font(9), anchor="w").pack(fill="x", padx=22)
+                     bg=L_BG, fg=L_DIM, font=_font(9), anchor="w").pack(fill="x", padx=dp(22))
         row = tk.Frame(win, bg=L_BG)
-        row.pack(fill="x", padx=22, pady=(10, 16))
+        row.pack(fill="x", padx=dp(22), pady=dp(10, 16))
         btn = dict(bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=14, pady=5)
         FlatButton(row, "다른 이름으로 저장", lambda: self.go("rename"), bg=ACC, fg="#ffffff",
                    hover=ACC_HOVER, border=L_BORDER, padx=14, pady=5).pack(side="left")
-        FlatButton(row, "덮어쓰기", lambda: self.go("over"), **btn).pack(side="left", padx=8)
+        FlatButton(row, "덮어쓰기", lambda: self.go("over"), **btn).pack(side="left", padx=dp(8))
         FlatButton(row, "겹치는 것은 건너뛰기", lambda: self.go("skip"), **btn).pack(side="left")
         FlatButton(row, "취소", self.close, **btn).pack(side="right")
         win.bind("<Return>", lambda e: self.go("rename"))
@@ -375,28 +372,28 @@ class LlmAddrDialog:
         win.transient(parent)
         win.resizable(False, False)
         tk.Label(win, text="번역 서버 주소", bg=L_BG, fg=L_FG, font=_font(14, "bold"),
-                 anchor="w").pack(fill="x", padx=22, pady=(18, 4))
+                 anchor="w").pack(fill="x", padx=dp(22), pady=dp(18, 4))
         tk.Label(win, text="amperite가 켜진 PC의 주소와 포트입니다. 다른 PC의 서버를 쓰려면 "
                  "192.168.0.10:8080처럼 적습니다.\n비우거나 '기본값'을 누르면 이 PC(%s)입니다."
                  % addr_text(LLM_DEFAULT), bg=L_BG, fg=L_DIM, font=_font(9),
-                 justify="left", anchor="w", wraplength=440).pack(fill="x", padx=22)
+                 justify="left", anchor="w", wraplength=dpx(win, 440)).pack(fill="x", padx=dp(22))
         self.var = tk.StringVar(win, addr_text(translate.LLM_ADDR))
         self.ent = tk.Entry(win, textvariable=self.var, bg=L_CARD, fg=L_FG, relief="flat",
                             insertbackground=L_FG, highlightthickness=1, font=_font(11),
                             highlightbackground=L_BORDER, highlightcolor=ACC, width=36)
-        self.ent.pack(fill="x", padx=22, pady=(10, 4), ipady=5)
+        self.ent.pack(fill="x", padx=dp(22), pady=dp(10, 4), ipady=dp(5))
         self.note = tk.Label(win, text="", bg=L_BG, fg=ACC_DARK, font=_font(9), anchor="w",
-                             justify="left", wraplength=440)
-        self.note.pack(fill="x", padx=22)
+                             justify="left", wraplength=dpx(win, 440))
+        self.note.pack(fill="x", padx=dp(22))
         bar = tk.Frame(win, bg=L_BG)
-        bar.pack(fill="x", padx=22, pady=(10, 16))
+        bar.pack(fill="x", padx=dp(22), pady=dp(10, 16))
         btn = dict(bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=14, pady=5)
         FlatButton(bar, "연결 확인", self.test, **btn).pack(side="left")
         FlatButton(bar, "기본값", lambda: self.var.set(addr_text(LLM_DEFAULT)),
-                   **btn).pack(side="left", padx=8)
+                   **btn).pack(side="left", padx=dp(8))
         FlatButton(bar, "취소", self.close, **btn).pack(side="right")
         FlatButton(bar, "저장", self.save, bg=ACC, fg="#ffffff", hover=ACC_HOVER,
-                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=8)
+                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=dp(8))
         win.bind("<Return>", lambda e: self.save())
         win.bind("<Escape>", lambda e: self.close())
         win.protocol("WM_DELETE_WINDOW", self.close)
@@ -479,27 +476,27 @@ class CacheWindow:
         win.transient(app.root)
         win.resizable(False, False)
         tk.Label(win, text="캐시 설정", bg=L_BG, fg=L_FG, font=_font(14, "bold"),
-                 anchor="w").pack(fill="x", padx=22, pady=(18, 8))
+                 anchor="w").pack(fill="x", padx=dp(22), pady=dp(18, 8))
         bar = tk.Frame(win, bg=L_BG)
-        bar.pack(fill="x", side="bottom", padx=22, pady=(10, 16))
+        bar.pack(fill="x", side="bottom", padx=dp(22), pady=dp(10, 16))
         box = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
-        box.pack(fill="both", expand=True, padx=22)
-        box.columnconfigure(1, weight=1, minsize=480)
+        box.pack(fill="both", expand=True, padx=dp(22))
+        box.columnconfigure(1, weight=1, minsize=dpx(win, 480))
         btn = dict(bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=12, pady=4)
         head = dict(bg=L_CARD, fg=L_FG, font=_font(9, "bold"), anchor="nw")
         dim = dict(bg=L_CARD, fg=L_DIM, font=_font(9), anchor="nw", justify="left",
-                   wraplength=460)
+                   wraplength=dpx(win, 460))
 
         def combo(row, name, vals, cur, cmd):
             tk.Label(box, text=name, **head).grid(row=row, column=0, sticky="nw",
-                                                  padx=(16, 14), pady=(14, 0))
+                                                  padx=dp(16, 14), pady=dp(14, 0))
             cb = ttk.Combobox(box, values=[t for t, _v in vals], state="readonly",
                               width=22, font=_font(9))
-            cb.grid(row=row, column=1, sticky="w", pady=(12, 0))
+            cb.grid(row=row, column=1, sticky="w", pady=dp(12, 0))
             cb.current([v for _t, v in vals].index(cur))
             cb.bind("<<ComboboxSelected>>", lambda e: cmd(vals[cb.current()][1]))
             lb = tk.Label(box, text="", **dim)
-            lb.grid(row=row + 1, column=1, sticky="w", pady=(3, 0), padx=(0, 16))
+            lb.grid(row=row + 1, column=1, sticky="w", pady=dp(3, 0), padx=dp(0, 16))
             return cb, lb
 
         def label(mb):
@@ -515,33 +512,33 @@ class CacheWindow:
             2, "메모리 한도", [("자동 (최대 1 GB)", 0)] + [(label(m), m) for m in mems],
             mem, self.set_mem)
         tk.Label(box, text="위치", **head).grid(row=4, column=0, sticky="nw",
-                                              padx=(16, 14), pady=(16, 0))
+                                              padx=dp(16, 14), pady=dp(16, 0))
         self.dir_lb = tk.Label(box, **dict(dim, fg=L_FG))
-        self.dir_lb.grid(row=4, column=1, sticky="w", pady=(16, 0), padx=(0, 16))
+        self.dir_lb.grid(row=4, column=1, sticky="w", pady=dp(16, 0), padx=dp(0, 16))
         f = tk.Frame(box, bg=L_CARD)
-        f.grid(row=5, column=1, sticky="w", pady=(6, 0))
+        f.grid(row=5, column=1, sticky="w", pady=dp(6, 0))
         FlatButton(f, "바꾸기…", self.pick, **btn).pack(side="left")
         FlatButton(f, "기본 위치로", lambda: self.move(APP_DIR), **btn).pack(
-            side="left", padx=8)
+            side="left", padx=dp(8))
         FlatButton(f, "폴더 열기", self.reveal, **btn).pack(side="left")
         tk.Label(box, text="지금 쓰는 양", **head).grid(row=6, column=0, sticky="nw",
-                                                  padx=(16, 14), pady=(16, 14))
+                                                  padx=dp(16, 14), pady=dp(16, 14))
         g = tk.Frame(box, bg=L_CARD)
-        g.grid(row=6, column=1, sticky="w", pady=(16, 14))
+        g.grid(row=6, column=1, sticky="w", pady=dp(16, 14))
         self.size_lb = {}
         for i, (k, name) in enumerate(self.ROWS):
             note = "" if k in ("cache", "text") else "  (한도와 별개)"
             tk.Label(g, text=name + note, bg=L_CARD, fg=L_FG, font=_font(9),
-                     anchor="w").grid(row=i, column=0, sticky="w", pady=2)
+                     anchor="w").grid(row=i, column=0, sticky="w", pady=dp(2))
             lb = self.size_lb[k] = tk.Label(g, text="…", bg=L_CARD, fg=L_FG,
                                             font=_font(9), anchor="e", width=12)
-            lb.grid(row=i, column=1, sticky="e", padx=(16, 10))
+            lb.grid(row=i, column=1, sticky="e", padx=dp(16, 10))
         self.ex_btn = FlatButton(g, "지우기", self.drop_extract, **dict(btn, pady=1))
         FlatButton(bar, "닫기", self.close, **btn).pack(side="right")
-        FlatButton(bar, "캐시 비우기", self.clear, **btn).pack(side="right", padx=8)
+        FlatButton(bar, "캐시 비우기", self.clear, **btn).pack(side="right", padx=dp(8))
         self.stop_btn = FlatButton(bar, "취소", self.cancel, **btn)
         self.note = tk.Label(bar, text="", bg=L_BG, fg=ACC_DARK, font=_font(9), anchor="w",
-                             justify="left", wraplength=360)
+                             justify="left", wraplength=dpx(win, 360))
         self.note.pack(side="left", fill="x", expand=True)
         win.bind("<Escape>", lambda e: self.close())
         win.protocol("WM_DELETE_WINDOW", self.close)
@@ -658,7 +655,7 @@ class CacheWindow:
         if why:
             self.say(why, True)
             return
-        self.stop_btn.pack(side="right", padx=(0, 8))
+        self.stop_btn.pack(side="right", padx=dp(0, 8))
         self.win.grab_set()
         self.app.cache_relocate(new)
 
@@ -708,6 +705,138 @@ class CacheWindow:
         self.win.destroy()
 
 
+class AssocWindow:
+    """파일 연결 창: 탐색기에서 망고뷰로 열 확장자를 고른다."""
+    COLS = 7
+
+    def __init__(self, app):
+        self.app = app
+        self._shown = None
+        win = self.win = tk.Toplevel(app.root)
+        win.title("파일 연결")
+        win.configure(bg=L_BG)
+        win.transient(app.root)
+        win.resizable(False, False)
+        tk.Label(win, text="파일 연결", bg=L_BG, fg=L_FG, font=_font(14, "bold"),
+                 anchor="w").pack(fill="x", padx=dp(22), pady=dp(18, 4))
+        text = dict(bg=L_BG, font=_font(9), anchor="w", justify="left", wraplength=dpx(win, 560))
+        tk.Label(win, text="탐색기에서 더블클릭하면 망고뷰로 열 형식을 고르세요. 기본 앱은 Windows가 "
+                 "직접 고르게 하므로, 등록한 뒤 열리는 Windows 설정에서 형식마다 망고뷰를 골라야 "
+                 "끝납니다.", fg=L_DIM, **text).pack(fill="x", padx=dp(22), pady=dp(0, 10))
+        bar = tk.Frame(win, bg=L_BG)
+        bar.pack(fill="x", side="bottom", padx=dp(22), pady=dp(10, 16))
+        self.note = tk.Label(win, text="", fg=ACC_DARK, **text)
+        self.note.pack(fill="x", side="bottom", padx=dp(22))
+        self.state = tk.Label(win, text="", fg=L_FG, **text)
+        self.state.pack(fill="x", side="bottom", padx=dp(22), pady=dp(10, 4))
+        box = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
+        box.pack(fill="both", expand=True, padx=dp(22))
+        have = assoc.registered()
+        self.vars, self.heads, row = {}, [], 0
+        for name, exts in assoc.GROUPS:
+            head = tk.BooleanVar(win)
+            self.heads.append((head, exts))
+            FlatCheck(box, name, head, bg=L_CARD, font=_font(9, "bold"),
+                      command=lambda h=head, x=exts: self._all(h, x)).grid(
+                row=row, column=0, columnspan=self.COLS, sticky="w", padx=dp(14), pady=dp(10, 2))
+            for i, ext in enumerate(exts):
+                v = self.vars[ext] = tk.BooleanVar(
+                    win, ext in have if have else ext not in assoc.OFF)
+                FlatCheck(box, ext[1:].upper(), v, bg=L_CARD, command=self._heads).grid(
+                    row=row + 1 + i // self.COLS, column=i % self.COLS, sticky="w",
+                    padx=(dp(32 if i % self.COLS == 0 else 4), dp(8)), pady=dp(2))
+            row += 2 + (len(exts) - 1) // self.COLS
+        box.rowconfigure(row, minsize=dp(10))
+        self._heads()
+        btn = dict(bg=L_CARD, fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=12, pady=4)
+        FlatButton(bar, "닫기", self.close, **btn).pack(side="right")
+        FlatButton(bar, "연결 해제", self.drop, **btn).pack(side="right", padx=dp(8))
+        FlatButton(bar, "등록하고 Windows 설정 열기", self.apply,
+                   **dict(btn, bg=ACC, fg="#ffffff", hover=ACC_HOVER)).pack(side="right")
+        win.bind("<Escape>", lambda e: self.close())
+        win.protocol("WM_DELETE_WINDOW", self.close)
+        if not assoc.can_register():
+            self.say("파일 연결은 MangoView.exe로 켰을 때만 할 수 있습니다", True)
+        self._tick()
+        win.update_idletasks()
+        r = app.root
+        win.geometry("+%d+%d" % (
+            max(0, r.winfo_rootx() + (r.winfo_width() - win.winfo_reqwidth()) // 2),
+            max(0, r.winfo_rooty() + (r.winfo_height() - win.winfo_reqheight()) // 3)))
+        win.focus_set()
+
+    def say(self, text, bad=False):
+        self.note.configure(text=text, fg=DANGER_L if bad else ACC_DARK)
+
+    def _all(self, head, exts):
+        for x in exts:
+            self.vars[x].set(head.get())
+
+    def _heads(self):
+        for head, exts in self.heads:
+            head.set(all(self.vars[x].get() for x in exts))
+
+    def _tick(self):
+        """Windows 설정에서 고르고 돌아오면 바로 보이게 1.5초마다 다시 읽는다."""
+        have, now, exe = assoc.registered(), assoc.defaults(), assoc.registered_exe()
+        if (have, now, exe) != self._shown:
+            self._shown = have, now, exe
+            text = "아직 등록하지 않았습니다"
+            if have:
+                text = "등록한 형식 %d개 · 지금 망고뷰로 열리는 형식: %s" % (
+                    len(have), ", ".join(x[1:].upper() for x in sorted(now)) or "없음")
+                if not _same_path(exe, sys.executable):
+                    text += "\n다른 위치의 망고뷰로 등록되어 있습니다: " + exe
+            self.state.configure(text=text)
+        self._after = self.win.after(1500, self._tick)
+
+    def _refresh(self):
+        self.win.after_cancel(self._after)
+        self._tick()
+
+    def apply(self):
+        exts = [x for x, v in self.vars.items() if v.get()]
+        if not assoc.can_register():
+            self.win.bell()
+            return
+        if not exts:
+            self.say("형식을 하나 이상 고르세요. 모두 빼려면 '연결 해제'를 누르세요", True)
+            return
+        try:
+            assoc.register(exts)
+        except OSError as exc:
+            dbg("assoc FAIL %s" % exc)
+            self.say("등록하지 못했습니다: %s" % exc, True)
+            return
+        self._refresh()
+        try:
+            os.startfile(assoc.SETTINGS)
+            self.say("등록했습니다. 열린 Windows 설정에서 형식마다 망고뷰를 골라 주세요")
+        except OSError:
+            self.say("등록했습니다. Windows 설정 > 앱 > 기본 앱에서 망고뷰를 골라 주세요")
+
+    def drop(self):
+        if not assoc.can_register():
+            self.win.bell()
+            return
+        if not assoc.registered():
+            self.say("등록한 것이 없습니다")
+            return
+        try:
+            assoc.unregister()
+        except OSError as exc:
+            dbg("assoc FAIL %s" % exc)
+            self.say("해제하지 못했습니다: %s" % exc, True)
+            return
+        self._refresh()
+        self.say("연결을 해제했습니다. 망고뷰로 열리던 형식은 다음에 열 때 Windows가 앱을 다시 묻습니다")
+
+    def close(self):
+        self.win.after_cancel(self._after)
+        self.app._assocwin = None
+        self.win.destroy()
+
+
 class DialogWindow:
     """대사 검색 창. 지금 연 zip/폴더의 동영상에서 저장된 대사를 찾아 그 장면으로 간다."""
 
@@ -725,19 +854,19 @@ class DialogWindow:
         win.configure(bg=L_BG)
         win.transient(app.root)
         top = tk.Frame(win, bg=L_BG)
-        top.pack(fill="x", padx=18, pady=(16, 8))
+        top.pack(fill="x", padx=dp(18), pady=dp(16, 8))
         self.var = tk.StringVar()
         self.ent = tk.Entry(top, textvariable=self.var, bg=L_CARD, fg=L_FG, relief="flat",
                             insertbackground=L_FG, highlightthickness=1, font=_font(11),
                             highlightbackground=L_BORDER, highlightcolor=ACC)
-        self.ent.pack(side="left", fill="x", expand=True, ipady=6)
+        self.ent.pack(side="left", fill="x", expand=True, ipady=dp(6))
         FlatButton(top, "닫기", self.close, bg=L_CARD, fg=L_FG, hover=L_HOVER,
-                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=(8, 0))
+                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=dp(8, 0))
         self.note = tk.Label(win, text="", bg=L_BG, fg=L_DIM, font=_font(9), anchor="w",
                              justify="left")
-        self.note.pack(fill="x", side="bottom", padx=20, pady=(6, 12))
+        self.note.pack(fill="x", side="bottom", padx=dp(20), pady=dp(6, 12))
         box = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
-        box.pack(fill="both", expand=True, padx=18)
+        box.pack(fill="both", expand=True, padx=dp(18))
         from tkinter import font as tkfont
         st = ttk.Style(win)
         st.configure("Dialog.Treeview", font=_font(9), background=L_CARD, foreground=L_FG,
@@ -751,7 +880,7 @@ class DialogWindow:
         for c, label, w, stretch in (("t", "시각", 70, False), ("text", "대사", 480, True),
                                      ("file", "동영상", 220, False)):
             tv.heading(c, text=label, anchor="w")
-            tv.column(c, width=w, stretch=stretch, anchor="w")
+            tv.column(c, width=dpx(win, w), stretch=stretch, anchor="w")
         sb = ttk.Scrollbar(box, orient="vertical", command=tv.yview)
         tv.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
@@ -768,10 +897,8 @@ class DialogWindow:
         win.bind("<Escape>", lambda e: self.close())
         win.protocol("WM_DELETE_WINDOW", self.close)
         r = app.root
-        win.geometry("840x520+%d+%d" % (
-            max(0, r.winfo_rootx() + (r.winfo_width() - 840) // 2),
-            max(0, r.winfo_rooty() + (r.winfo_height() - 520) // 2)))
-        win.minsize(520, 300)
+        place_win(win, r, 840, 520)
+        win.minsize(dpx(win, 520), dpx(win, 300))
         self.focus()
         self.read()
         self._tick()

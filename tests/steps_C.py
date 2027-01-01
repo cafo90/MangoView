@@ -32,3 +32,20 @@ def steps(a):
     G('_dnd_selftest')(a.root,a); yield 900
     e=Ev(); e.widget=g; a.show_zip_menu(e,g.ztiles[0]) if g.ztiles else None; yield 100; note('타일 팁',str(a.zip_tip(g.ztiles[0])).replace(W,'') if g.ztiles else 0)
     a.open_zip(W+'\\data\\묶음.zip'); yield 300; yield from opened(a,0); a.go_back(); yield 300; yield from opened(a,0); note('뒤로',st(a)[:2])
+    # 파일 연결: drive.py가 IV_ASSOC으로 정한 시험용 키에만 쓴다
+    if hasattr(a,'show_assoc'):
+        import winreg as wr; S=sys.modules['mango.assoc']; assert 'MangoViewTest' in S.ROOT
+        def tree(k):
+            try: h=wr.OpenKey(wr.HKEY_CURRENT_USER,k)
+            except OSError: return None
+            n=wr.QueryInfoKey(h); return {**{wr.EnumValue(h,i)[0]:str(wr.EnumValue(h,i)[1]).replace(sys.executable,'EXE').replace(S.ROOT,'ROOT') for i in range(n[1])},**{'/'+x:tree(k+'\\'+x) for x in [wr.EnumKey(h,i) for i in range(n[0])]}}
+        S._put(S.CLASSES+'\\.png\\OpenWithProgids','Other.png','')      # 남의 등록은 남아야 한다
+        a.show_assoc(); yield 300; w=a._assocwin; note('연결 처음',sorted(x for x,v in w.vars.items() if v.get()))
+        for x,v in w.vars.items(): v.set(x in('.jpg','.png','.zip'))
+        w.apply(); yield 100; note('연결 등록',[tree(S.ROOT),w.state.cget('text'),w.note.cget('text')])
+        w.vars['.zip'].set(False); w.apply(); yield 100; note('연결 빼기',sorted(S.registered()))
+        S._put(S.CAP,'Exe',W+'\\없는.exe'); S._put(S.CLASSES+'\\MangoView.jpg\\shell\\open\\command','','옛것'); S.repair(); note('연결 고치기',tree(S.CLASSES+'\\MangoView.jpg'))
+        w.close(); a.show_assoc(); yield 200; w=a._assocwin; note('연결 다시 열기',sorted(x for x,v in w.vars.items() if v.get()))
+        w.drop(); yield 100; note('연결 해제',[tree(S.ROOT),w.note.cget('text')]); w.close(); S._drop_tree(S.ROOT); S._drop_empty('Software\\MangoViewTest')
+        note('파일로 켜기',[[str(x).replace(W,'') for x in S.split_target(W+p)] for p in('\\data\\lib\\사진 05.jpg','\\data\\묶음.zip','\\data\\lib','\\없음.jpg')])
+        a._warming=True; a.args.focus='사진 05.jpg'; a.zip_path=W+'\\data\\lib'; a._on_boot(a.zip_path,None); yield 300; yield from opened(a,0); note('켜자마자 크게',a.preview and a.preview['rec'].name); a.close_preview(); yield 200

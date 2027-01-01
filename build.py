@@ -223,7 +223,7 @@ def env(la, **kw):
     os.makedirs(app)
     with open(os.path.join(app, "viewer_state.json"), "w") as f:
         json.dump({"muted": True}, f)
-    return dict(os.environ, LOCALAPPDATA=la, **kw)
+    return dict(os.environ, LOCALAPPDATA=la, IV_ASSOC="Software\\MangoViewTest\\build", **kw)
 
 
 def doctor(exe, name):
@@ -278,11 +278,12 @@ def hear(exe, name):
         raise Fail("TinyASR이 안 됩니다: %s" % r)
 
 
-def window(exe, name, target, want, first):
-    """보이지 않는 화면에서 연다. 첫 파일을 크게 보기로 열고, 스캔과 썸네일이 되는지 본다."""
+def window(exe, name, target, want, first, see=""):
+    """보이지 않는 화면에서 연다. 첫 파일을 크게 보기로 열고, 스캔과 썸네일이 되는지 본다.
+    see: 탐색기에서 더블클릭한 것처럼 파일로 켰을 때 크게 떠야 하는 파일"""
     out = os.path.join(WORK, name)
     remove(out)
-    e = env(out, IV_OPEN=str(first))
+    e = env(out, IV_OPEN=str(first or ""))
     p = subprocess.run([sys.executable, os.path.join(TESTS, "hidden.py"), "10", exe,
                         os.path.normpath(target)], env=e, capture_output=True, text=True)
     if "TIMEOUT" not in p.stdout:      # 10초 뒤 hidden.py가 닫는 것이 정상
@@ -295,6 +296,10 @@ def window(exe, name, target, want, first):
         thumbs = max(thumbs, len(os.listdir(d + "/thumbs")))
     if got != want or not thumbs:
         raise Fail("%s: 파일 %d/%d개, 썸네일 %d개" % (name, got, want, thumbs))
+    if see:
+        with open(out + "/MangoView/positions.json", encoding="utf-8") as f:
+            if see not in [v.get("name") for v in json.load(f).values()]:
+                raise Fail("파일로 켰을 때 그 파일이 뜨지 않습니다: %s" % see)
 
 
 def test(dist):
@@ -310,11 +315,12 @@ def test(dist):
                       env=dict(os.environ, LOCALAPPDATA=DATA + "/engine")).returncode:
         raise Fail("음성 인식 부품을 받지 못했습니다")
     exe = os.path.join(dist, "MangoView.exe")
-    with ThreadPoolExecutor(5) as ex:
+    with ThreadPoolExecutor(6) as ex:
         js = [ex.submit(doctor, exe, "t_doctor"), ex.submit(bench, exe, "t_bench"),
               ex.submit(hear, exe, "t_hear"),
               ex.submit(window, exe, "t_folder", DATA + "/data/lib", 36, 1),
-              ex.submit(window, exe, "t_zip", DATA + "/data/눌린.zip", 9, 1)]
+              ex.submit(window, exe, "t_zip", DATA + "/data/눌린.zip", 9, 1),
+              ex.submit(window, exe, "t_file", DATA + "/data/lib/사진 05.jpg", 36, 0, "사진 05.jpg")]
     for j in js:
         j.result()
 

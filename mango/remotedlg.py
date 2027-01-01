@@ -16,7 +16,7 @@ from .formats import is_media
 from .ime import ime_text
 from .theme import ACC, ACC_DARK, ACC_HOVER, DANGER_L, L_BG, L_BORDER, L_CARD, L_DIM, L_FG, L_HOVER
 from .util import nat_key, trunc
-from .widgets import _font, FlatButton
+from .widgets import _font, dp, FlatButton, FlatCheck
 
 
 class RemoteDialog:
@@ -37,11 +37,11 @@ class RemoteDialog:
         win.transient(app.root)
         win.resizable(False, False)
         tk.Label(win, text="원격 연결", bg=L_BG, fg=L_FG, font=_font(14, "bold"),
-                 anchor="w").pack(fill="x", padx=22, pady=(18, 2))
+                 anchor="w").pack(fill="x", padx=dp(22), pady=dp(18, 2))
         tk.Label(win, text="서버의 폴더와 zip을 받지 않고 바로 봅니다 (읽기 전용)", bg=L_BG,
-                 fg=L_DIM, font=_font(9), anchor="w").pack(fill="x", padx=22, pady=(0, 8))
+                 fg=L_DIM, font=_font(9), anchor="w").pack(fill="x", padx=dp(22), pady=dp(0, 8))
         box = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
-        box.pack(fill="x", padx=22)
+        box.pack(fill="x", padx=dp(22))
         box.columnconfigure(1, weight=1)
         self.box, self.rows = box, {}
         wrap = int(560 * win.winfo_fpixels("1i") / 96)
@@ -51,9 +51,9 @@ class RemoteDialog:
         def row(key, name):
             i = len(self.rows)
             lb = tk.Label(box, text=name, bg=L_CARD, fg=L_FG, font=_font(9, "bold"), anchor="w")
-            lb.grid(row=i, column=0, sticky="w", padx=(16, 14), pady=4)
+            lb.grid(row=i, column=0, sticky="w", padx=dp(16, 14), pady=dp(4))
             f = tk.Frame(box, bg=L_CARD)
-            f.grid(row=i, column=1, sticky="ew", padx=(0, 16), pady=4)
+            f.grid(row=i, column=1, sticky="ew", padx=dp(0, 16), pady=dp(4))
             self.rows[key] = (lb, f)
             return f
 
@@ -61,7 +61,7 @@ class RemoteDialog:
             e = tk.Entry(f, width=width, bg=L_CARD, fg=L_FG, relief="flat",
                          insertbackground=L_FG, highlightthickness=1, font=_font(10),
                          highlightbackground=L_BORDER, highlightcolor=ACC, **kw)
-            e.pack(side="left", ipady=4)
+            e.pack(side="left", ipady=dp(4))
             e.bind("<Return>", lambda _e: self.connect())
             return e
 
@@ -75,59 +75,55 @@ class RemoteDialog:
         self.saved_cb = combo(f, [self.NEW], 46)
         self.saved_cb.bind("<<ComboboxSelected>>", lambda e: self.pick_saved())
         self.del_btn = FlatButton(f, "지우기", self.forget, **dict(btn, pady=2))
-        self.del_btn.pack(side="left", padx=(8, 0))
+        self.del_btn.pack(side="left", padx=dp(8, 0))
         self.kind = combo(row("kind", "방식"), [t for _k, t in mvremote.LABELS], 26)
         self.kind.bind("<<ComboboxSelected>>", lambda e: self._kind_changed())
         f = row("host", "서버")
         self.host = entry(f, 36)
         tk.Label(f, text="포트", bg=L_CARD, fg=L_DIM, font=_font(9)).pack(
-            side="left", padx=(12, 6))
+            side="left", padx=dp(12, 6))
         self.port = entry(f, 7)
         self.user = entry(row("user", "사용자"), 36)
         f = row("pw", "비밀번호")
         self.pw = entry(f, 24, show="•")
         self.keep = tk.BooleanVar(win, True)
-        tk.Checkbutton(f, text="저장 (Windows로 암호화)", variable=self.keep, bg=L_CARD, fg=L_FG,
-                       activebackground=L_CARD, selectcolor=L_CARD, font=_font(9)
-                       ).pack(side="left", padx=(10, 0))
+        FlatCheck(f, "저장 (Windows로 암호화)", self.keep, bg=L_CARD).pack(side="left", padx=dp(10, 0))
         f = row("key", "키 파일")
         self.keyf = entry(f, 36)
-        FlatButton(f, "찾기…", self.pick_key, **dict(btn, pady=2)).pack(side="left", padx=(8, 0))
+        FlatButton(f, "찾기…", self.pick_key, **dict(btn, pady=2)).pack(side="left", padx=dp(8, 0))
         self.dir = entry(row("dir", "폴더"), 50)
         f = row("opt", "동시 연결")
         self.conns = combo(f, [str(n) for n in (1, 2, 3, 4, 6, 8)], 4)
         self.conns.set(str(mvremote.CONNS))
         self.enc_lb = tk.Label(f, text="파일 이름 글자", bg=L_CARD, fg=L_DIM, font=_font(9))
-        self.enc_lb.pack(side="left", padx=(18, 6))
+        self.enc_lb.pack(side="left", padx=dp(18, 6))
         self.enc = combo(f, [t for t, _v in self.ENC], 18)
         self.warn = tk.Label(win, text="", bg=L_BG, fg=L_DIM, font=_font(9), anchor="w",
                              justify="left", wraplength=wrap)
-        self.warn.pack(fill="x", padx=22, pady=(6, 0))
+        self.warn.pack(fill="x", padx=dp(22), pady=dp(6, 0))
         self.note = tk.Label(win, text=note, bg=L_BG, fg=DANGER_L, font=_font(9), anchor="w",
                              justify="left", wraplength=wrap)
-        self.note.pack(fill="x", padx=22, pady=(2, 4))
+        self.note.pack(fill="x", padx=dp(22), pady=dp(2, 4))
         # ---- 연결된 뒤: 폴더 고르기
         self.where = tk.Label(win, text="연결하면 여기에 폴더가 나옵니다", bg=L_BG, fg=L_FG,
                               font=_font(9, "bold"), anchor="w")
-        self.where.pack(fill="x", padx=22)
+        self.where.pack(fill="x", padx=dp(22))
         f = tk.Frame(win, bg=L_CARD, highlightthickness=1, highlightbackground=L_BORDER)
-        f.pack(fill="both", padx=22, pady=(4, 0))
+        f.pack(fill="both", padx=dp(22), pady=dp(4, 0))
         self.lb = tk.Listbox(f, bg=L_CARD, fg=L_FG, font=_font(10), height=8, relief="flat",
                              bd=0, selectbackground=ACC, selectforeground="#ffffff",
                              activestyle="none", highlightthickness=0)
         sb = ttk.Scrollbar(f, orient="vertical", command=self.lb.yview,
                            style="ThinCard.Vertical.TScrollbar")
         self.lb.configure(yscrollcommand=sb.set)
-        self.lb.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=6)
-        sb.pack(side="right", fill="y", padx=3, pady=6)
+        self.lb.pack(side="left", fill="both", expand=True, padx=dp(8, 0), pady=dp(6))
+        sb.pack(side="right", fill="y", padx=dp(3), pady=dp(6))
         self.lb.bind("<Double-Button-1>", lambda e: self.enter())
         self.lb.bind("<Return>", lambda e: self.enter())
-        tk.Checkbutton(win, text="하위 폴더까지 모두 보기 (폴더가 많으면 처음 여는 데 오래 걸립니다)",
-                       variable=app._deep_var, bg=L_BG, fg=L_FG, activebackground=L_BG,
-                       selectcolor=L_CARD, font=_font(9), anchor="w"
-                       ).pack(fill="x", padx=18, pady=(6, 0))
+        FlatCheck(win, "하위 폴더까지 모두 보기 (폴더가 많으면 처음 여는 데 오래 걸립니다)",
+                  app._deep_var, anchor="w").pack(fill="x", padx=dp(18), pady=dp(6, 0))
         bar = tk.Frame(win, bg=L_BG)
-        bar.pack(fill="x", padx=22, pady=(8, 16))
+        bar.pack(fill="x", padx=dp(22), pady=dp(8, 16))
         self.go_btn = FlatButton(bar, "연결", self.connect, bg=ACC, fg="#ffffff",
                                  hover=ACC_HOVER, font=_font(9, "bold"), padx=20, pady=5)
         self.go_btn.pack(side="left")
@@ -198,7 +194,7 @@ class RemoteDialog:
         for w in self.rows["key"]:
             w.grid() if k == "sftp" else w.grid_remove()
         if k in ("ftp", "ftps"):
-            self.enc_lb.pack(side="left", padx=(18, 6))
+            self.enc_lb.pack(side="left", padx=dp(18, 6))
             self.enc.pack(side="left")
         else:
             self.enc_lb.pack_forget()
@@ -358,7 +354,7 @@ class RemoteDialog:
         n = sum(1 for e in entries if is_media(os.path.splitext(e.name)[1].lower(), e.size))
         self.where.configure(text="%s   (사진·동영상 %s개)" % (trunc(path, 60), format(n, ",")))
         self.say("폴더를 두 번 누르면 들어가고, '이 폴더 열기'로 봅니다")
-        self.open_btn.pack(side="left", padx=8)
+        self.open_btn.pack(side="left", padx=dp(8))
         if self.items:
             self.lb.selection_set(0)
         self.lb.focus_set()

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageTk
 
-from .theme import ACC, FONT, L_BORDER, L_CARD, L_FG, L_PANEL
+from .theme import ACC, FONT, L_BG, L_BORDER, L_CARD, L_DIM2, L_FG, L_PANEL
 
 
 # ---------------------------------------------------------------- UI 헬퍼/위젯
@@ -25,6 +25,27 @@ def _tkfont(font):
         f = _FONTS[font] = tkfont.Font(family=font[0], size=font[1],
                                        weight=font[2] if len(font) > 2 else "normal")
     return f
+
+
+def dpx(w, n):
+    """100% 배율의 픽셀 수 -> 지금 배율의 픽셀 수. 글꼴은 배율만큼 커지므로 글자가 들어가는
+    자리의 크기는 이것으로 정한다."""
+    return int(round(n * max(1.0, w.winfo_fpixels("1i") / 96.0)))
+
+
+def dp(*n):
+    """dpx와 같지만 위젯 없이 여백에 쓴다: dp(8) -> 16, dp(12, 4) -> (24, 8)"""
+    r = tuple(dpx(tk._default_root, x) for x in n)
+    return r if len(r) > 1 else r[0]
+
+
+def place_win(win, root, w, h, part=2):
+    """창을 100% 배율 기준 w×h로(화면보다 크지 않게) root의 가운데에 놓는다. part: 위쪽 여백의 몫"""
+    w = min(dpx(win, w), win.winfo_screenwidth() - 40)
+    h = min(dpx(win, h), win.winfo_screenheight() - 120)
+    win.geometry("%dx%d+%d+%d" % (
+        w, h, max(0, root.winfo_rootx() + (root.winfo_width() - w) // 2),
+        max(0, root.winfo_rooty() + (root.winfo_height() - h) // part)))
 
 
 def fit_text(font, text: str, px: int) -> str:
@@ -108,7 +129,7 @@ class FlatButton(tk.Label):
         else:
             kw.setdefault("highlightthickness", 0)
         super().__init__(parent, text=text, bg=bg, fg=fg,
-                         font=font or _font(9), padx=padx, pady=pady,
+                         font=font or _font(9), padx=dp(padx), pady=dp(pady),
                          cursor="hand2", bd=0, **kw)
         self.command = command
         self._c = (bg, fg, hover or bg, hover_fg or fg)
@@ -140,6 +161,37 @@ class FlatButton(tk.Label):
             self.command()
 
 
+class FlatCheck(tk.Checkbutton):
+    """체크 칸을 글자 크기에 맞게 그린 Checkbutton. Windows의 것은 배율이 높아도 13픽셀 그대로다."""
+    _imgs: dict = {}
+
+    def __init__(self, parent, text, variable, bg=L_BG, **kw):
+        o = dict(bg=bg, fg=L_FG, activebackground=bg, activeforeground=L_FG, selectcolor=bg,
+                 disabledforeground=L_DIM2, font=_font(9), cursor="hand2")
+        o.update(kw)
+        super().__init__(parent, text=text, variable=variable, indicatoron=False,
+                         image=self._img(False), selectimage=self._img(True), compound="left",
+                         relief="flat", offrelief="flat", overrelief="flat", bd=0,
+                         highlightthickness=0, **o)
+
+    @classmethod
+    def _img(cls, on):
+        z, root = dp(14), tk._default_root
+        im = cls._imgs.get((root, z, on))
+        if im is None:
+            k = 4                  # 크게 그려 줄인다
+            a = Image.new("RGBA", ((z + dp(6)) * k, z * k), (0, 0, 0, 0))      # 오른쪽은 글자와의 간격
+            d, e = ImageDraw.Draw(a), z * k - 1
+            d.rounded_rectangle((0, 0, e, e), e * 0.2, fill=ACC if on else L_CARD,
+                                outline=ACC if on else L_DIM2, width=max(k, e // 14))
+            if on:
+                d.line([(e * x, e * y) for x, y in ((.24, .52), (.43, .70), (.77, .32))],
+                       fill="#ffffff", width=e // 8, joint="curve")
+            im = cls._imgs[root, z, on] = ImageTk.PhotoImage(
+                a.resize((z + dp(6), z), Image.LANCZOS), master=root)
+        return im
+
+
 class FlatSlider(tk.Canvas):
     """얇은 트랙 + 둥근 노브 슬라이더. on_drag(v) 드래그 중, on_release(v) 놓을 때."""
     PAD = 9
@@ -148,7 +200,8 @@ class FlatSlider(tk.Canvas):
                  height=22, bg=L_PANEL, track=L_BORDER, fill=ACC,
                  knob="#ffffff", knob_line=L_BORDER, step=0,
                  on_drag=None, on_release=None, on_hover=None):
-        super().__init__(parent, width=length, height=height, bg=bg,
+        self.PAD = dp(self.PAD)
+        super().__init__(parent, width=dp(length), height=dp(height), bg=bg,
                          highlightthickness=0, bd=0, cursor="hand2")
         self.lo, self.hi = float(from_), float(to)
         self.step = step
@@ -203,12 +256,12 @@ class FlatSlider(tk.Canvas):
         y = H / 2.0
         span = (self.hi - self.lo) or 1.0
         kx = self.PAD + (self.val - self.lo) / span * (W - 2 * self.PAD)
-        self.create_line(self.PAD, y, W - self.PAD, y, width=4, fill=track,
+        self.create_line(self.PAD, y, W - self.PAD, y, width=dp(4), fill=track,
                          capstyle="round")
         if kx > self.PAD + 1:
-            self.create_line(self.PAD, y, kx, y, width=4, fill=fill,
+            self.create_line(self.PAD, y, kx, y, width=dp(4), fill=fill,
                              capstyle="round")
-        r = 7
+        r = dp(7)
         self.create_oval(kx - r, y - r, kx + r, y + r, fill=knob,
                          outline=line, width=1)
 
@@ -274,7 +327,7 @@ class StripScroll(FlatSlider):
         if b is None:
             return
         hot = self.over or self.dragging
-        y, h = self.winfo_height() / 2.0, 4 if hot else 3
+        y, h = self.winfo_height() / 2.0, dp(4 if hot else 3)
         rrect(self, b[0], y - h, b[0] + b[1], y + h, h,
               fill="#8b919b" if hot else "#4a4f58", outline="")
 

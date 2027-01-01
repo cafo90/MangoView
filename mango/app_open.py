@@ -30,7 +30,7 @@ from .theme import (
     ACC, ACC_DARK, ACC_HOVER, DANGER_L, L_BG, L_BORDER, L_CARD, L_DIM, L_DIM2, L_FG, L_HOVER)
 from .translate import needs_trans
 from .util import _aspect_wh, fmt_bytes, fmt_dur, nat_key, resume_point
-from .widgets import _font, FlatButton
+from .widgets import _font, dp, dpx, FlatButton, place_win
 
 
 class OpenMixin:
@@ -972,7 +972,7 @@ class OpenMixin:
                 self.names_lbl.configure(text="·   이름 번역 %s/%s" % (
                     format(done, ","), format(total, ",")))
                 if not self.names_lbl.winfo_manager():
-                    self.names_lbl.pack(side="left", padx=(6, 0), after=self.fcount_label)
+                    self.names_lbl.pack(side="left", padx=dp(6, 0), after=self.fcount_label)
             else:
                 self.names_lbl.pack_forget()
         except Exception:
@@ -1120,26 +1120,26 @@ class OpenMixin:
         win.title("zip / 폴더 선택")
         win.configure(bg=L_BG)
         win.transient(self.root)
-        win.minsize(520, 340)
+        win.minsize(dpx(win, 520), dpx(win, 340))
 
         head = tk.Frame(win, bg=L_BG)
-        head.pack(fill="x", padx=22, pady=(20, 4))
+        head.pack(fill="x", padx=dp(22), pady=dp(20, 4))
         tk.Label(head, text="zip / 폴더 열기", bg=L_BG, fg=L_FG,
                  font=_font(14, "bold"), anchor="w").pack(fill="x")
         if reason:
             box = tk.Frame(head, bg="#fbe9e2")
-            box.pack(fill="x", pady=(10, 2))
+            box.pack(fill="x", pady=dp(10, 2))
             tk.Frame(box, bg=ACC, width=3).pack(side="left", fill="y")
             tk.Label(box, text=reason, bg="#fbe9e2", fg=ACC_DARK, font=_font(9),
-                     justify="left", anchor="w", wraplength=600).pack(
-                side="left", fill="x", padx=10, pady=7)
+                     justify="left", anchor="w", wraplength=dpx(win, 600)).pack(
+                side="left", fill="x", padx=dp(10), pady=dp(7))
         tk.Label(head, text="이전에 열었던 zip/폴더  ·  더블클릭 또는 Enter로 열기",
                  bg=L_BG, fg=L_DIM, font=_font(9), anchor="w").pack(
-            fill="x", pady=(10, 0))
+            fill="x", pady=dp(10, 0))
 
         frm = tk.Frame(win, bg=L_CARD, highlightthickness=1,
                        highlightbackground=L_BORDER)
-        frm.pack(fill="both", expand=True, padx=22, pady=8)
+        frm.pack(fill="both", expand=True, padx=dp(22), pady=dp(8))
         lb = tk.Listbox(frm, bg=L_CARD, fg=L_FG, font=_font(10),
                         selectbackground=ACC, selectforeground="#ffffff",
                         activestyle="none", relief="flat", bd=0,
@@ -1147,15 +1147,15 @@ class OpenMixin:
         sb = ttk.Scrollbar(frm, orient="vertical", command=lb.yview,
                            style="ThinCard.Vertical.TScrollbar")
         lb.configure(yscrollcommand=sb.set)
-        lb.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
-        sb.pack(side="right", fill="y", padx=3, pady=6)
+        lb.pack(side="left", fill="both", expand=True, padx=dp(8, 0), pady=dp(8))
+        sb.pack(side="right", fill="y", padx=dp(3), pady=dp(6))
 
         def fill():
             lb.delete(0, "end")
             gone = sum(1 for p in paths if not is_source(p))
             if gone:
                 gone_btn.configure(text="사라진 항목 모두 제거 (%d)" % gone)
-                gone_btn.pack(side="left", padx=(0, 6))
+                gone_btn.pack(side="left", padx=dp(0, 6))
             else:
                 gone_btn.pack_forget()
             for p in paths:
@@ -1250,23 +1250,23 @@ class OpenMixin:
             fill()
 
         bar = tk.Frame(win, bg=L_BG)
-        bar.pack(fill="x", padx=22, pady=(6, 18))
+        bar.pack(fill="x", padx=dp(22), pady=dp(6, 18))
         FlatButton(bar, "열기", choose, bg=ACC, fg="#ffffff", hover=ACC_HOVER,
                    font=_font(9, "bold"), padx=20, pady=6).pack(side="right")
         FlatButton(bar, "닫기", close, bg=L_CARD, fg=L_FG, hover=L_HOVER,
-                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=8)
+                   border=L_BORDER, padx=14, pady=5).pack(side="right", padx=dp(8))
         FlatButton(bar, "다른 zip 찾기…", browse, bg=L_CARD, fg=L_FG,
                    hover=L_HOVER, border=L_BORDER, padx=14, pady=5
                    ).pack(side="left")
         FlatButton(bar, "폴더 찾기…", browse_dir, bg=L_CARD, fg=L_FG,
                    hover=L_HOVER, border=L_BORDER, padx=14, pady=5
-                   ).pack(side="left", padx=(6, 0))
+                   ).pack(side="left", padx=dp(6, 0))
         FlatButton(bar, "원격 연결…", lambda: (close(), self.show_remote()), bg=L_CARD,
                    fg=L_FG, hover=L_HOVER, border=L_BORDER, padx=14, pady=5
-                   ).pack(side="left", padx=(6, 0))
+                   ).pack(side="left", padx=dp(6, 0))
         FlatButton(bar, "목록에서 제거", remove, bg=L_BG, fg=L_DIM,
                    hover=L_HOVER, hover_fg=DANGER_L, padx=12, pady=5
-                   ).pack(side="left", padx=6)
+                   ).pack(side="left", padx=dp(6))
         gone_btn = FlatButton(bar, "", remove_gone, bg=L_BG, fg=L_DIM,
                               hover=L_HOVER, hover_fg=DANGER_L, padx=12, pady=5)
 
@@ -1277,13 +1277,7 @@ class OpenMixin:
         fill()
 
         win.update_idletasks()
-        w, h = 700, 440
-        try:
-            x = self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2
-            y = self.root.winfo_rooty() + (self.root.winfo_height() - h) // 3
-            win.geometry("%dx%d+%d+%d" % (w, h, max(0, x), max(0, y)))
-        except Exception:
-            win.geometry("%dx%d" % (w, h))
+        place_win(win, self.root, 700, 440, 3)
         try:
             win.grab_set()
         except Exception:

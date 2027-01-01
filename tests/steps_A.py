@@ -48,6 +48,12 @@ def steps(a):
     note('내보냄',sorted(os.path.relpath(os.path.join(d,f),W) for d,_,fs in os.walk(W+'/ex') for f in fs))
     a._deep_var.set(False); a._deep_toggle(); yield from opened(a,0); note('하위 폴더 끔',st(a)); 
     a.open_sub(W+'\\data\\lib\\b'); yield from opened(a,0); note('폴더 안',st(a)); a.go_up(); yield from opened(a,0); note('위로',st(a))
+    # 카드의 이름과 설명이 겹치거나 카드 밖으로 나가지 않는지 (폴더 타일과 사진)
+    g.canvas.yview_moveto(0); g.render(); yield 100
+    for nm,ls in(('폴더',g.zlayout),('사진',g.layout)):
+        x,y,w,h=ls[0]; c=g.canvas
+        b=sorted((c.bbox(i) for i in c.find_all() if c.type(i)=='text' and c.coords(i)[0]==x+12 and y+h<c.coords(i)[1]<y+h+g.CAP_H),key=lambda b:b[1])
+        out.write('%s 글자 %s, 카드 아래 %s\n'%(nm,b,y+h+g.CAP_H)); note('글자 자리 '+nm,[len(b),b[0][3]<=b[1][1],b[1][3]<=y+h+g.CAP_H])
     a._deep_var.set(True); a._deep_toggle(); yield from opened(a,0)
     shutil.copy(W+'/data/lib/가 폴더/사진 01.jpg',W+'/data/lib/새로.jpg'); yield from wait(lambda:any(r.name=='새로.jpg' for r in a.records),10,'감시')
     os.remove(W+'/data/lib/새로.jpg'); yield from wait(lambda:all(r.name!='새로.jpg' for r in a.records),10,'감시2'); note('폴더 감시',len(a.records))

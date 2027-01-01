@@ -24,7 +24,7 @@ from .theme import (
     PV_BG, PV_PANEL, STRIP_BG)
 from .thumbs import read_rec_bytes
 from .util import _aspect_wh, fmt_bytes, fmt_dur
-from .widgets import _font, _hex_rgb, _tkfont, fit_text, FlatButton, FlatSlider, rrect, StripScroll
+from .widgets import _font, _hex_rgb, _tkfont, dp, dpx, fit_text, FlatButton, FlatSlider, rrect, StripScroll
 
 
 class PreviewMixin:
@@ -42,20 +42,20 @@ class PreviewMixin:
         top.pack(fill="x", side="top")
         FlatButton(top, "←  목록", self.close_preview, bg=HDR, fg=HDR_DIM,
                    hover=HDR_BTN_HL, hover_fg=HDR_FG, padx=10, pady=4
-                   ).pack(side="left", padx=(12, 4), pady=10)
+                   ).pack(side="left", padx=dp(12, 4), pady=dp(10))
         tk.Frame(top, bg=HDR_LINE, width=1).pack(side="left", fill="y",
-                                                 pady=14, padx=(6, 14))
+                                                 pady=dp(14), padx=dp(6, 14))
         def tbtn(parent, txt, cmd, **kw):
             o = dict(bg=HDR, fg=HDR_DIM, hover=HDR_BTN_HL, hover_fg=HDR_FG,
                      padx=10, pady=4)
             o.update(kw)
             return FlatButton(parent, txt, cmd, **o)
 
-        tbtn(top, "전체화면", self._pv_toggle_fs).pack(side="right", padx=(2, 12))
+        tbtn(top, "전체화면", self._pv_toggle_fs).pack(side="right", padx=dp(2, 12))
         ssb = tbtn(top, "슬라이드쇼 ▾", lambda: self._ss_menu(ssb))
-        ssb.pack(side="right", padx=2)
+        ssb.pack(side="right", padx=dp(2))
         zg = tk.Frame(top, bg=HDR_BTN)
-        zg.pack(side="right", padx=8)
+        zg.pack(side="right", padx=dp(8))
         tbtn(zg, "−", lambda: self._pv_zoom(0.8), bg=HDR_BTN,
              font=_font(11), padx=9, pady=1).pack(side="left")
         pct = tk.Label(zg, text="", bg=HDR_BTN, fg=HDR_FG, width=5,
@@ -72,7 +72,7 @@ class PreviewMixin:
                          ("↻", lambda: self._pv_rotate(1)), ("⇋", self._pv_flip)):
             tbtn(rot, txt, cmd, font=_font(11), padx=7, pady=2).pack(side="left")
         exb = tbtn(top, "ⓘ  정보", self._pv_toggle_exif)
-        exb.pack(side="right", padx=2)
+        exb.pack(side="right", padx=dp(2))
         folder = tk.Label(top, text="", bg=HDR, fg=HDR_DIM, font=_font(10))
         folder.pack(side="left")
         name = tk.Label(top, text="", bg=HDR, fg=HDR_FG, anchor="w",
@@ -80,19 +80,19 @@ class PreviewMixin:
         name.pack(side="left")
         meta = tk.Label(top, text="", bg=HDR, fg=HDR_DIM, anchor="w",
                         font=_font(9))
-        meta.pack(side="left", padx=(14, 0))
+        meta.pack(side="left", padx=dp(14, 0))
 
         # ---- 아래: 위치/단축키 바, 그 위에 스크롤바와 필름스트립
         bot = tk.Frame(pf, bg=HDR)
         bot.pack(fill="x", side="bottom")
         cnt = tk.Label(bot, text="", bg=HDR, fg=HDR_FG, width=13, anchor="w",
                        font=_font(9, "bold"))
-        cnt.pack(side="left", padx=(18, 4), pady=7)
+        cnt.pack(side="left", padx=dp(18, 4), pady=dp(7))
         hint = tk.Label(bot, text="← →  이동 · 5초    Shift+← →  이전 · 다음    Enter  전체화면    Space  재생 · 다음    "
                                   "Esc  닫기    ?  단축키 모두 보기",
                         bg=HDR, fg="#6f747c", font=_font(8), cursor="hand2")
         hint.bind("<Button-1>", lambda e: self._pv_help())
-        hint.pack(side="right", padx=18)
+        hint.pack(side="right", padx=dp(18))
         job = tk.Label(bot, text="", bg=HDR, fg=ACC, font=_font(9))    # 자막 만들기 진행
         sc = StripScroll(pf, self.STRIP_STEP, from_=0, to=1, value=0, length=200,
                          height=14, bg=STRIP_BG, on_drag=self._pv_scale_drag,
@@ -108,29 +108,30 @@ class PreviewMixin:
         # ---- 동영상 조작 줄 (동영상일 때만 필름스트립 위에 표시)
         vbar = tk.Frame(pf, bg=HDR)
         vplay = tbtn(vbar, "▶", self._v_toggle, fg=HDR_FG, width=3, padx=6)
-        vplay.pack(side="left", padx=(14, 4), pady=6)
+        vplay.pack(side="left", padx=dp(14, 4), pady=dp(6))
         vtime = tk.Label(vbar, text="", bg=HDR, fg=HDR_FG, anchor="w",
                          font=_font(9))
-        vtime.pack(side="left", padx=(2, 4))
+        vtime.pack(side="left", padx=dp(2, 4))
         vvol = FlatSlider(vbar, from_=0, to=1, value=self._vol, length=90,
                           height=22, bg=HDR, track="#34373d", fill=HDR_FG,
                           knob=HDR_FG, knob_line=HDR, on_drag=self._v_volume,
                           on_release=self._v_volume)
-        vvol.pack(side="right", padx=(0, 18))
+        vvol.pack(side="right", padx=dp(0, 18))
         vmute = tbtn(vbar, "", self._v_mute, padx=8)
-        vmute.pack(side="right", padx=(8, 2))
+        vmute.pack(side="right", padx=dp(8, 2))
         vnote = tk.Label(vbar, text="", bg=HDR, fg=HDR_DIM, font=_font(8))
         vnote.pack(side="right")
         vshot = tbtn(vbar, "장면 저장", self._shot_save, padx=8)
-        vshot.pack(side="right", padx=(4, 0))
+        vshot.pack(side="right", padx=dp(4, 0))
         # 자막 메뉴 | 음성 인식 켜기 또는 켜짐/꺼짐 | 대사 목록 | 지금 자막 (_sub_row)
         sbar = tk.Frame(vbar, bg=HDR)
         sbar.pack(side="right")
         vsub = tbtn(sbar, "자막 ▾", lambda: self._sub_menu(vsub), bg=HDR_BTN, fg=HDR_FG)
-        vsub.pack(side="left", padx=(0, 4))
+        vsub.pack(side="left", padx=dp(0, 4))
         son = tbtn(sbar, "", None)
         clist = tbtn(sbar, "대사", self._cue_toggle, padx=8)
-        sbox = tk.Frame(sbar, bg=HDR, width=1, height=26)      # 글이 바뀌어도 옆이 흔들리지 않게
+        sbox = tk.Frame(sbar, bg=HDR, width=1,       # 글이 바뀌어도 옆이 흔들리지 않게
+                        height=max(26, _tkfont(_font(9)).metrics("linespace") + 6))
         sbox.pack_propagate(False)
         sinfo = tk.Label(sbox, text="", bg=HDR, fg=HDR_FG, anchor="w",
                          font=_font(9), cursor="hand2")
@@ -140,9 +141,9 @@ class PreviewMixin:
                            bg=HDR, track="#34373d", fill=ACC, knob=HDR_FG,
                            knob_line=HDR, on_drag=self._v_drag,
                            on_release=self._v_release, on_hover=self._tip_hover)
-        vseek.pack(side="left", fill="x", expand=True, padx=(4, 12))
+        vseek.pack(side="left", fill="x", expand=True, padx=dp(4, 12))
         tip = tk.Label(pf, bg="#1a1d22", fg=HDR_FG, font=_font(9, "bold"), compound="top",
-                       bd=0, padx=4, pady=4, highlightthickness=1,
+                       bd=0, padx=dp(4), pady=dp(4), highlightthickness=1,
                        highlightbackground="#3a3f47")
 
         # ---- 가운데: 이미지 캔버스 (정보는 그 위에 겹쳐 그린다: _info_draw)
@@ -1064,22 +1065,24 @@ class PreviewMixin:
                 pass
             dbg("pv_render ok cw=%d ch=%d s=%.2f tmp=%s" % (cw, ch, s, pv.get("tmp")))
         if pv.get("err"):
-            bw = min(cw - 40, 460)
-            x0, y0 = cw // 2 - bw // 2, ch // 2 - 44
-            rrect(cv, x0, y0, x0 + bw, y0 + 88, 12, fill="#1d2025",
+            bw, hh = min(cw - 40, dpx(cv, 460)), dpx(cv, 44)
+            x0, y0 = cw // 2 - bw // 2, ch // 2 - hh
+            rrect(cv, x0, y0, x0 + bw, y0 + 2 * hh, 12, fill="#1d2025",
                   outline="#34383f")
-            cv.create_text(cw // 2, y0 + 30, text="이 동영상을 재생할 수 없습니다"
+            cv.create_text(cw // 2, y0 + dpx(cv, 30), text="이 동영상을 재생할 수 없습니다"
                            if is_video(rec) else "이 이미지를 열 수 없습니다",
                            fill=FG, font=_font(10, "bold"))
-            cv.create_text(cw // 2, y0 + 58,
+            cv.create_text(cw // 2, y0 + dpx(cv, 58),
                            text=fit_text(_font(8), pv["err"], bw - 32),
                            fill=FG_DIM2, font=_font(8))
         # 양옆 원형 화살표 (클릭으로 이동, 끝에서는 숨김)
         n = len(self.view_recs) if self._ss is None else 0
         if self._ss is not None and self._ss["paused"]:
-            rrect(cv, cw // 2 - 70, ch - 64, cw // 2 + 70, ch - 30, 10,
+            bw, hh = dpx(cv, 70), dpx(cv, 17)
+            y0 = ch - 30 - 2 * hh
+            rrect(cv, cw // 2 - bw, y0, cw // 2 + bw, ch - 30, 10,
                   fill="#1a1d22", outline="#2b2f36")
-            cv.create_text(cw // 2, ch - 47, text="❚❚  일시정지 (Space)", fill=FG,
+            cv.create_text(cw // 2, y0 + hh, text="❚❚  일시정지 (Space)", fill=FG,
                            font=_font(9))
         chev = "hidden" if pv["fs"] and pv["idle"] else "normal"
         for x, d in ((40, -1), (cw - 40, 1)):

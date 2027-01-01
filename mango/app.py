@@ -11,7 +11,7 @@ from collections import OrderedDict
 import tkinter as tk
 from tkinter import messagebox
 
-from . import mvremote
+from . import assoc, mvremote
 from .app_cache import CacheMixin
 from .app_cues import CuesMixin
 from .app_files import FilesMixin
@@ -169,6 +169,7 @@ class App(ToolbarMixin, OpenMixin, PreviewMixin, VideoMixin, SubsMixin, CuesMixi
         self._moving = None        # 캐시 위치를 옮기는 중 {stop, frac, open, thread}
         self._extracting = False
         self._cachewin = None      # 캐시 설정 창
+        self._assocwin = None      # 파일 연결 창
         self._pv_cv = threading.Condition()
         self._pv_want = []          # 우선순위 순 Rec 목록 (앞쪽이 먼저)
         self._pv_inflight = set()
@@ -318,6 +319,7 @@ class App(ToolbarMixin, OpenMixin, PreviewMixin, VideoMixin, SubsMixin, CuesMixi
                 load_libs()
             finally:
                 self.events.put(("libs",))
+            assoc.repair()
 
         def source():              # 라이브러리를 읽는 동안 함께 한다
             pre = None
@@ -341,7 +343,7 @@ class App(ToolbarMixin, OpenMixin, PreviewMixin, VideoMixin, SubsMixin, CuesMixi
             self._warming = False
             self._ready_store = pre
             try:
-                self.open_zip(path)
+                self.open_zip(path, focus=self.args.focus)
             finally:
                 pre, self._ready_store = self._ready_store, None
         if pre:                    # 쓰지 않은 것

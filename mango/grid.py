@@ -16,7 +16,7 @@ from .theme import (
     ZIP_DARK)
 from .thumbserv import HoverPlay, PhotoLRU, play_icon
 from .util import _aspect_wh, fmt_bytes, fmt_dur
-from .widgets import _font, fit_text, rrect
+from .widgets import _font, _tkfont, dpx, fit_text, rrect
 from .zipio import needs_extract
 
 
@@ -28,7 +28,7 @@ class GridView:
     GAP = 18        # 컬럼/행 간격
     MARGIN = 24     # 좌우 최소 여백
     TOP = 20        # 위 여백
-    CAP_H = 52      # 카드 캡션 높이
+    CAP_H = 52      # 카드 캡션 높이 (100% 배율에서, __init__이 배율만큼 키운다)
     RAD = 10        # 카드 모서리 반지름
     DRAG_PX = 8     # 누른 채 이만큼 움직이면 끌기
     ZIP_RATIO = 0.62   # zip 타일 그림 칸의 높이 / 폭
@@ -65,6 +65,8 @@ class GridView:
         self._slots = {}         # 카드 번호 -> 그림 칸의 캔버스 항목 (재생 화면을 그 위에)
         self._drag = None        # 누른 카드: (x, y, 카드 번호, 누르기 전의 선택)
         self.frame = tk.Frame(parent, bg=L_BG)
+        # 글꼴은 화면 배율만큼 커지므로 글자가 들어가는 자리도 같이 키운다
+        self.CAP_H = self._px(self.CAP_H)
         self.canvas = tk.Canvas(self.frame, bg=L_BG, highlightthickness=0)
         self.vbar = ttk.Scrollbar(self.frame, orient="vertical",
                                   style="Thin.Vertical.TScrollbar",
@@ -113,6 +115,16 @@ class GridView:
             self.canvas.bind(seq, lambda e: self.app._dens_step(-40))
         for seq in ("<Key-t>", "<Key-T>"):
             self.canvas.bind(seq, lambda e: self.app.toggle_topmost())
+
+    def _px(self, n):
+        """100% 배율의 픽셀 수 -> 지금 화면 배율의 픽셀 수"""
+        return dpx(self.frame, n)
+
+    def _dur_mark(self, rec):
+        """동영상 길이 표시: (글자, 폭)"""
+        dur = rec.exif.get("duration")
+        tx = "▶ " + fmt_dur(dur) if dur else "▶"
+        return tx, max(14 + 7 * len(tx), _tkfont(_font(8, "bold")).measure(tx) + self._px(14))
 
     def attach(self):
         self.frame.pack(fill="both", expand=True)
@@ -259,7 +271,7 @@ class GridView:
                 rrect(c, x, y, x + 19, y + 19, 4, fill=L_BORDER if (i + j) % 2
                       else "#e4e1db", outline="")
         c.create_text(cx, cy, text=title, fill=L_FG, font=_font(13, "bold"))
-        c.create_text(cx, cy + 30, text=sub, fill=L_DIM, font=_font(9),
+        c.create_text(cx, cy + self._px(30), text=sub, fill=L_DIM, font=_font(9),
                       justify="center")
 
     def render(self):
@@ -340,12 +352,10 @@ class GridView:
                                state="hidden" if playing else "normal",
                                tags=("playicon%d" % idx,))
             if is_video(rec):      # 재생 표시 + 길이
-                dur = rec.exif.get("duration")
-                tx = "▶ " + fmt_dur(dur) if dur else "▶"
-                bw = 14 + 7 * len(tx)
-                rrect(c, x + w - 8 - bw, y + h - 28, x + w - 8, y + h - 8, 6,
+                tx, bw = self._dur_mark(rec)
+                rrect(c, x + w - 8 - bw, y + h - 8 - self._px(20), x + w - 8, y + h - 8, 6,
                       fill=HDR, outline="")
-                c.create_text(x + w - 8 - bw / 2, y + h - 18, text=tx,
+                c.create_text(x + w - 8 - bw / 2, y + h - 8 - self._px(10), text=tx,
                               fill=HDR_FG, font=_font(8, "bold"))
                 self._draw_mark(idx)
                 seen = self.app.seen_part(rec)
@@ -358,7 +368,7 @@ class GridView:
                 c, x, y, x + w, y + h + CH, R, fill="",
                 outline=L_DIM2 if idx == self.hover else L_CARD_LINE)
             tpx = w - 24
-            c.create_text(x + 12, y + h + 10, text=fit_text(f_name, self.app.card_name(rec), tpx),
+            c.create_text(x + 12, y + h + self._px(10), text=fit_text(f_name, self.app.card_name(rec), tpx),
                           anchor="nw", fill=L_FG, font=f_name)
             parts = []
             rw, rh = _aspect_wh(rec)
@@ -367,21 +377,21 @@ class GridView:
             if rec.date_ts:
                 parts.append(datetime.fromtimestamp(rec.date_ts).strftime("%Y-%m-%d"))
             parts.append(fmt_bytes(rec.size))
-            c.create_text(x + 12, y + h + 29, text=fit_text(f_meta, "  ·  ".join(parts), tpx),
+            c.create_text(x + 12, y + h + self._px(29), text=fit_text(f_meta, "  ·  ".join(parts), tpx),
                           anchor="nw", fill=L_DIM, font=f_meta)
             dup = self.app.dup.get(rec.name)
             if dup:                # 중복 찾기 결과: 묶음 번호
                 tx = "묶음 %d · %s" % (dup[0], "추천" if dup[1] == 0 else "사본")
-                t = c.create_text(x + w - 16, y + 19, text=tx, anchor="e",
+                t = c.create_text(x + w - 16, y + 8 + self._px(11), text=tx, anchor="e",
                                   fill="#ffffff", font=_font(8, "bold"))
-                rrect(c, c.bbox(t)[0] - 8, y + 8, x + w - 8, y + 30, 6,
+                rrect(c, c.bbox(t)[0] - 8, y + 8, x + w - 8, y + 8 + self._px(22), 6,
                       fill=ACC if dup[1] == 0 else HDR, outline="")
                 c.tag_raise(t)
             if multi:
-                bx, by = x + 10, y + 10
-                c.create_oval(bx, by, bx + 24, by + 24, fill=ACC,
+                bx, by, d = x + 10, y + 10, self._px(24)
+                c.create_oval(bx, by, bx + d, by + d, fill=ACC,
                               outline="#ffffff", width=2)
-                c.create_text(bx + 12, by + 12, text="✓", fill="#ffffff",
+                c.create_text(bx + d / 2, by + d / 2, text="✓", fill="#ffffff",
                               font=_font(10, "bold"))
         self.photos.mark_inuse(self.visible_keys)
 
@@ -396,14 +406,13 @@ class GridView:
         if not text:
             return
         f = _font(8, "bold")
-        t = c.create_text(x + 15, y + h - 18, text=fit_text(f, text, w - 30), anchor="w",
+        t = c.create_text(x + 15, y + h - 8 - self._px(10), text=fit_text(f, text, w - 30), anchor="w",
                           fill="#ffffff" if now else HDR_FG, font=f, tags=(tag,))
-        dur = rec.exif.get("duration")
-        bw = 14 + 7 * len("▶ " + fmt_dur(dur) if dur else "▶")
+        bw = self._dur_mark(rec)[1]
         x1 = c.bbox(t)[2] + 7
-        up = 24 if x1 > x + w - 12 - bw else 0      # 좁으면 길이 위로
+        up = self._px(24) if x1 > x + w - 12 - bw else 0      # 좁으면 길이 위로
         c.move(t, 0, -up)
-        rrect(c, x + 8, y + h - 28 - up, x1, y + h - 8 - up, 6,
+        rrect(c, x + 8, y + h - 8 - self._px(20) - up, x1, y + h - 8 - up, 6,
               fill=ACC if now else HDR, outline="", tags=(tag,))
         c.tag_raise(t)
 
@@ -455,11 +464,11 @@ class GridView:
                 rrect(c, zx - zw * 0.25, zy1, zx + zw * 1.25, zy1 + zw * 1.5, 3,
                       fill=ZIP_DARK, outline="")                       # 손잡이
                 c.create_text(cx, by + bh * 0.80, text="ZIP", fill="#ffffff",
-                              font=_font(max(8, int(s / 7)), "bold"))
+                              font=_font(-int(max(8, int(s / 7)) * 4 / 3), "bold"))
         tpx = w - 24
-        c.create_text(x + 12, y + h + 10, text=fit_text(f_name, name, tpx),
+        c.create_text(x + 12, y + h + self._px(10), text=fit_text(f_name, name, tpx),
                       anchor="nw", fill=L_FG, font=f_name)
-        c.create_text(x + 12, y + h + 29, text=fit_text(f_meta, meta, tpx),
+        c.create_text(x + 12, y + h + self._px(29), text=fit_text(f_meta, meta, tpx),
                       anchor="nw", fill=L_DIM, font=f_meta)
         self._cards[("z", i)] = rrect(
             c, x, y, x + w, y + h + CH, R, fill="",
@@ -672,7 +681,8 @@ class GridView:
         except Exception:
             pass
         self._tip_lab = tk.Label(tw, text=text, justify="left", bg=HDR, fg=HDR_FG,
-                                 font=_font(9), padx=10, pady=7, wraplength=640)
+                                 font=_font(9), padx=10, pady=7,
+                                 wraplength=self._px(640))
         self._tip_lab.pack()
         self._tip_idx = idx
         self._tip_place()

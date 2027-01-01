@@ -23,6 +23,8 @@ Copyright (C) 2026 sky
 - 썸네일은 libjpeg-turbo draft 디코딩으로 빠르게 생성 + 디스크 캐시
 - 캐시 설정(⋯ 메뉴): 디스크/메모리 캐시의 한도(기본 1GB씩)와 위치. 설정은 cache.json에 둔다.
   한도는 쓰는 동안에도 지킨다(DiskBudget). 음성 모델과 디스크에 푼 파일은 한도에 넣지 않는다
+- 파일 연결(⋯ 메뉴 > 설정): 고른 확장자를 이 사용자의 레지스트리에 등록한다(assoc). 기본 앱은 Windows가
+  사용자만 고르게 하므로 Windows 설정을 열어 준다. 파일 경로로 켜면 그 폴더를 열고 파일을 크게 띄운다
 - 가상 스크롤 그리드: 화면에 보이는 셀만 그려서 5만 장도 부드럽게 스크롤
 - 정렬: 폴더/파일명/촬영일(EXIF)/수정일/파일크기/해상도/형식 + 반전
 - 검색, 폴더 필터, '필터 ▾'(종류/해상도/길이/카메라/날짜), 더블클릭 미리보기(같은 창에 한 겹 오버레이, Esc/닫기로 그리드 복귀)
@@ -99,7 +101,8 @@ Copyright (C) 2026 sky
 파일
 ----
 이 파일은 시작점(명령줄, 창 만들기)이고 나머지는 mango 폴더에 있다. 아래로 갈수록 위의 것을 쓴다.
-- 바탕: config(설정, 캐시 위치), formats(파일 형식), sources(경로), mvremote(원격 연결), records(항목), theme, util, winapi
+- 바탕: config(설정, 캐시 위치), formats(파일 형식), sources(경로), mvremote(원격 연결), records(항목), theme, util, winapi,
+  assoc(파일 연결)
 - 읽기: zipio, images(사진), subs(자막 파일), store(캐시), video, thumbs, scan, index(목록, 폴더 감시),
   similar(중복), fileops(복사, 휴지통)
 - 자막 만들기: speech(음성 모델), tinyasr, tune, speechjob, translate, names(이름 번역), subjobs, diag(진단), player
@@ -128,6 +131,7 @@ import time
 import tkinter as tk
 
 from mango.app import App
+from mango.assoc import split_target
 from mango.config import _load_json, APP_DIR, APP_NAME, DEFAULT_ZIP, RECENT_FILE, STATE_FILE
 from mango.diag import diag_text, diagnose
 from mango.dragdrop import _dnd_keepalive, _dnd_selftest, _dnd_walk
@@ -140,6 +144,7 @@ from mango.store import MetaStore
 from mango.theme import L_BG
 from mango.thumbs import make_thumb
 from mango.tune import bench_child, ModelTask, Tuner
+from mango.widgets import dpx
 from mango.winapi import ime_guard
 from mango.window import _win_chrome
 
@@ -196,7 +201,7 @@ def _dpi_shim():
 def main():
     ap = argparse.ArgumentParser(description="망고뷰 - 폴더와 zip 속 이미지/동영상 보기")
     ap.add_argument("zip", nargs="?", default=None,
-                    help="열 zip 또는 폴더 (생략 시 마지막에 열었던 것)")
+                    help="열 zip, 폴더, 사진이나 동영상 (생략 시 마지막에 열었던 것)")
     ap.add_argument("--workers", type=int, default=0, help="스캔 스레드 수(기본: 자동)")
     ap.add_argument("--thumb", type=int, default=300, help="썸네일 픽셀(기본 300)")
     ap.add_argument("--smoke", type=int, default=0, metavar="N", help="N개만 스캔하고 종료")
@@ -222,8 +227,9 @@ def main():
             f.write(diag_text(diagnose()) + "\n" + "".join(
                 "실패: %s\n" % t.error for t in tasks if t.error))
         return
+    args.focus = None              # 켜자마자 크게 띄울 파일 (탐색기에서 더블클릭한 것)
     if args.zip:
-        path = src_abs(args.zip)
+        path, args.focus = split_target(src_abs(args.zip))
     else:
         # 인자 없이 실행: 가장 마지막에 열었던 zip 자동 열기
         rec = _load_json(RECENT_FILE, [])
@@ -239,7 +245,8 @@ def main():
     ime_guard(root)
     root.title("%s - %s" % (APP_NAME, src_label(path))
                if path else APP_NAME)
-    root.geometry("1440x920")
+    root.geometry("%dx%d" % (min(dpx(root, 1440), root.winfo_screenwidth() - 80),
+                             min(dpx(root, 920), root.winfo_screenheight() - 160)))
     root.minsize(900, 560)
     st = _load_json(STATE_FILE, {})
     if st.get("geom"):
